@@ -1,0 +1,49 @@
+# El Achiote
+
+Sitio web de El Achiote, hecho con Angular 22 y TypeScript. No usa base de datos.
+
+## Abrirlo en tu computadora
+
+En Windows, haz doble clic en `INICIAR.bat`: instala Node.js si falta, descarga las librerías y abre la página. A mano:
+
+Necesitas Node.js 22.22.3 o una versión más nueva de la serie 22, o bien 24.15 en adelante.
+
+```bash
+npm install
+npm start
+```
+
+Abre http://localhost:4200. Para generar la versión que se sube a un servidor usa `npm run build`; queda en `dist/el-achiote/browser`.
+
+## Qué cambiar primero
+
+| Qué | Dónde |
+| --- | --- |
+| Teléfono, WhatsApp, redes, dirección y horario | `src/app/datos/negocio.ts` |
+| Platillos y precios (precios y descripciones son de ejemplo) | `src/app/datos/menu.ts` |
+| Valor de los puntos y recompensas (de ejemplo) | `src/app/datos/puntos.ts` |
+| Colores y tipografía | `src/styles.css` |
+
+Los botones de WhatsApp y redes aparecen solos cuando llenas su dato. Cuando los precios sean reales, pon `PRECIOS_DE_EJEMPLO` en `false`.
+
+## Puntos y panel (sin base de datos)
+
+- `#mis-puntos`: el cliente saca su tarjeta con QR y ve su saldo.
+- `#panel`: el negocio escanea tarjetas, suma y canjea puntos, atiende pedidos y cambia precios.
+
+Todo se guarda en el navegador. Para probarlo completo, abre las dos pantallas en dos pestañas del mismo navegador: se actualizan entre sí. Desde otro dispositivo no se comparten datos. El panel no tiene contraseña, así que **no publiques esta versión para uso real** hasta tener servidor.
+
+La cámara solo funciona en `localhost` o con `https`.
+
+## Organización
+
+- `src/app/puntos`: tarjeta del cliente, QR y lector.
+- `src/app/panel`: pantallas del negocio.
+- `src/app/secciones`: un componente por cada parte de la página.
+- `src/app/servicios`: menú, pedido, horario y guardado en el navegador.
+- `src/app/datos`: la información del negocio.
+- `herramientas/ilustraciones.py`: genera los dibujos SVG de los platillos.
+
+## Cuando agregues la base de datos
+
+Los componentes no guardan datos: lo hacen `menu.service.ts`, `club.service.ts` y `pedidos-recibidos.service.ts`. Ahí se cambia `senalGuardada` por llamadas a la API con `HttpClient`. El servidor debe calcular totales y puntos, y pedir sesión para todo lo del panel. Las contraseñas van en `.env`, que Git ya ignora.
