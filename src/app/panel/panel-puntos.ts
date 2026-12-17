@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RECOMPENSAS, Recompensa } from '../datos/puntos';
 import { LectorQr } from '../puntos/lector-qr';
-import { ClubService, Movimiento } from '../servicios/club.service';
+import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
 
 @Component({
   selector: 'app-panel-puntos',
@@ -11,7 +11,8 @@ import { ClubService, Movimiento } from '../servicios/club.service';
     @if (!codigo()) {
       <div class="angosto">
         <h2>Escanea la tarjeta del cliente</h2>
-        <app-lector-qr (leido)="codigo.set($event)"/>
+        <app-lector-qr (leido)="leer($event)"/>
+        @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
       </div>
     } @else if (cliente(); as c) {
       <div class="rejilla">
@@ -27,6 +28,11 @@ import { ClubService, Movimiento } from '../servicios/club.service';
               <label for="s-monto">Total de la compra</label>
               <input id="s-monto" type="number" inputmode="decimal" min="1" max="20000" step="0.01" placeholder="$" [value]="monto()" (input)="monto.set($any($event.target).value)">
             </div>
+            <div class="campo">
+              <label for="s-ticket">Número de ticket</label>
+              <input id="s-ticket" autocomplete="off" maxlength="20" [value]="ticket()" (input)="ticket.set($any($event.target).value)">
+            </div>
+            @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
             <button class="boton vino" type="submit" [disabled]="!valido()">{{ valido() ? 'Sumar ' + club.puntosPor(+monto()) + ' puntos' : 'Sumar puntos' }}</button>
           </form>
           @if (ultimo(); as u) {
@@ -36,9 +42,10 @@ import { ClubService, Movimiento } from '../servicios/club.service';
             </p>
           }
           <h3>Canjear</h3>
+          <p>{{ textos[lectura()] }}</p>
           <div class="canjes">
             @for (r of recompensas; track r.id) {
-              <button class="boton linea" type="button" [disabled]="saldo() < r.puntos" (click)="canjear(r)">{{ r.nombre }}: {{ r.puntos }} puntos</button>
+              <button class="boton linea" type="button" [disabled]="lectura() !== 'vigente' || saldo() < r.puntos" (click)="canjear(r)">{{ r.nombre }}: {{ r.puntos }} puntos</button>
             }
           </div>
         </div>
@@ -71,20 +78,42 @@ export class PanelPuntos {
   protected readonly recompensas = RECOMPENSAS;
   protected readonly codigo = signal('');
   protected readonly monto = signal('');
+  protected readonly ticket = signal('');
+  protected readonly aviso = signal('');
+  protected readonly lectura = signal<Lectura>('sin comprobar');
+  protected readonly textos: Record<Lectura, string> = {
+    vigente: 'QR comprobado. Sirve para un canje.',
+    vencido: 'Este QR ya venció. Pide al cliente que abra su tarjeta y vuelve a escanearla.',
+    usado: 'Este QR ya se usó. Espera a que se renueve y vuelve a escanearlo.',
+    'sin comprobar': 'Para canjear hay que escanear el QR desde el celular del cliente.',
+  };
   protected readonly ultimo = signal<Movimiento | null>(null);
   protected readonly cliente = computed(() => this.club.buscar(this.codigo()));
   protected readonly saldo = computed(() => this.club.saldo(this.codigo()));
   protected readonly valido = computed(() => +this.monto() > 0 && +this.monto() <= 20000);
 
+  protected async leer(texto: string): Promise<void> {
+    const r = await this.club.revisar(texto);
+    this.aviso.set(r ? '' : 'Este QR no es auténtico.');
+    if (!r) return;
+    this.lectura.set(r.lectura);
+    this.codigo.set(r.codigo);
+  }
+
   protected sumar(e: Event): void {
     e.preventDefault();
     if (!this.valido()) return;
-    this.ultimo.set(this.club.comprar(this.codigo(), +this.monto()));
+    this.aviso.set(this.club.impedimento(this.codigo(), this.ticket()));
+    if (this.aviso()) return;
+    this.ultimo.set(this.club.comprar(this.codigo(), +this.monto(), `Compra, ticket ${this.ticket().trim().toUpperCase()}`, this.ticket()));
     this.monto.set('');
+    this.ticket.set('');
   }
 
   protected canjear(r: Recompensa): void {
+    if (this.lectura() !== 'vigente') return;
     this.ultimo.set(this.club.canjear(this.codigo(), r));
+    this.lectura.set('usado');
   }
 
   protected deshacer(m: Movimiento): void {
@@ -99,6 +128,9 @@ export class PanelPuntos {
 
   protected otro(): void {
     this.codigo.set('');
+    this.lectura.set('sin comprobar');
+    this.aviso.set('');
+    this.ticket.set('');
     this.monto.set('');
     this.ultimo.set(null);
   }

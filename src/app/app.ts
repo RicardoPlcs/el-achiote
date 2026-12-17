@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Panel } from './panel/panel';
 import { MisPuntos } from './puntos/mis-puntos';
+import { PedidoService } from './servicios/pedido.service';
 import { VistaService } from './servicios/vista.service';
 import { Calculadora } from './secciones/calculadora';
 import { Contacto } from './secciones/contacto';
@@ -27,15 +28,16 @@ import { Visitanos } from './secciones/visitanos';
           <app-calculadora/>
           <app-preparacion/>
           <app-visitanos/>
-          <app-contacto/>
+          @defer (on idle) { <app-contacto/> } @placeholder { <section id="contacto" class="espacio"></section> }
         }
       }
     </main>
     <app-pie/>
-    <app-panel-pedido/>
+    @defer (when pedido.panelAbierto(); prefetch on idle) { <app-panel-pedido/> }
   `,
-  styles: `.cargando { padding-block: 80px; min-height: 60vh; }`,
+  styles: `.cargando { padding-block: 80px; min-height: 60vh; } .espacio { min-height: 680px; background: var(--naranja); }`,
 })
 export class App {
+  protected readonly pedido = inject(PedidoService);
   protected readonly vista = inject(VistaService);
 }

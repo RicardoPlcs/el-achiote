@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, output, signal, viewChild } from '@angular/core';
 import jsQR from 'jsqr';
 import { normalizarCodigo } from '../servicios/club.service';
+import { leerPase } from '../servicios/pase';
 
 /** Lee una tarjeta con la cámara, desde una foto o escribiendo el código. */
 @Component({
@@ -109,13 +110,12 @@ export class LectorQr implements OnDestroy {
   }
 
   private entregar(texto: string): void {
-    const codigo = normalizarCodigo(texto);
-    if (!codigo) {
+    if (!leerPase(texto) && !normalizarCodigo(texto)) {
       this.error.set('Ese código no es de una tarjeta de El Achiote. Tiene la forma ACH-XXXX-XXXX.');
       return;
     }
     this.error.set('');
     this.apagar();
-    this.leido.emit(codigo);
+    this.leido.emit(texto);
   }
 }

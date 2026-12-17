@@ -33,6 +33,12 @@ Los botones de WhatsApp y redes aparecen solos cuando llenas su dato. Cuando los
 
 Todo se guarda en el navegador. Para probarlo completo, abre las dos pantallas en dos pestañas del mismo navegador: se actualizan entre sí. Desde otro dispositivo no se comparten datos. El panel no tiene contraseña, así que **no publiques esta versión para uso real** hasta tener servidor.
 
+Contra el abuso:
+
+- El QR del cliente cambia cada 30 segundos, va firmado y solo sirve una vez. Es obligatorio para canjear.
+- Cada compra pide el número de ticket, que no se puede repetir, y hay un máximo de compras por día (`datos/puntos.ts`).
+- Estas revisiones corren en el navegador y sirven para la demostración. Con base de datos deben hacerse en el servidor.
+
 La cámara solo funciona en `localhost` o con `https`.
 
 ## Organización
