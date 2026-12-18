@@ -24,7 +24,7 @@ Abre http://localhost:4200. Para generar la versión que se sube a un servidor u
 | Teléfono, WhatsApp, redes, dirección y horario | `src/app/datos/negocio.ts` |
 | Platillos y precios (precios y descripciones son de ejemplo) | `src/app/datos/menu.ts` |
 | Valor de los puntos y recompensas (de ejemplo) | `src/app/datos/puntos.ts` |
-| Fotos de los platillos (provisionales, de Wikimedia Commons) | `public/img` y `src/app/datos/fotos.ts` |
+| Fotos de los platillos (provisionales, de Wikimedia Commons) | `public/img` y `foto` en `src/app/datos/menu.ts`; créditos en [CREDITOS.md](CREDITOS.md) |
 | Colores y tipografía | `src/styles.css` |
 
 Los botones de WhatsApp y redes aparecen solos cuando llenas su dato. Cuando los precios sean reales, pon `PRECIOS_DE_EJEMPLO` en `false`.
