@@ -5,7 +5,7 @@ import qrcode from 'qrcode-generator';
   selector: 'app-codigo-qr',
   template: `
     <svg [attr.viewBox]="'0 0 ' + qr().lado + ' ' + qr().lado" role="img" [attr.aria-label]="'Código QR ' + texto()" shape-rendering="crispEdges">
-      <rect width="100%" height="100%" fill="#fff"/><path [attr.d]="qr().trazo" fill="#3d0020"/>
+      <rect width="100%" height="100%" fill="#fff"/><path [attr.d]="qr().trazo" fill="#1f1f1f"/>
     </svg>
   `,
   styles: `:host, svg { display: block; width: 100%; }`,

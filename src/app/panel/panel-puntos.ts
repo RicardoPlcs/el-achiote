@@ -33,7 +33,7 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
               <input id="s-ticket" autocomplete="off" maxlength="20" [value]="ticket()" (input)="ticket.set($any($event.target).value)">
             </div>
             @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
-            <button class="boton vino" type="submit" [disabled]="!valido()">{{ valido() ? 'Sumar ' + club.puntosPor(+monto()) + ' puntos' : 'Sumar puntos' }}</button>
+            <button class="boton" type="submit" [disabled]="!valido()">{{ valido() ? 'Sumar ' + club.puntosPor(+monto()) + ' puntos' : 'Sumar puntos' }}</button>
           </form>
           @if (ultimo(); as u) {
             <p class="hecho" role="status">
@@ -55,21 +55,21 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
         <h2>Tarjeta sin registro aquí</h2>
         <p>El código {{ codigo() }} se creó en otro dispositivo. Escribe el nombre para atenderlo en este.</p>
         <div class="campo"><label for="a-nombre">Nombre del cliente</label><input #nuevo id="a-nombre" maxlength="40" required></div>
-        <button class="boton vino" type="submit">Registrar tarjeta</button>
+        <button class="boton" type="submit">Registrar tarjeta</button>
         <button class="enlace" type="button" (click)="otro()">Cancelar</button>
       </form>
     }
   `,
   styles: `
-    h2 { font-size: 30px; overflow-wrap: anywhere; }
+    h2 { font-size: 25px; overflow-wrap: anywhere; }
     h3 { margin-top: 32px; }
     .angosto { max-width: 520px; display: grid; gap: 18px; }
     .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px 64px; }
     .saldo { margin-block: 12px; font-size: 20px; }
-    .saldo strong { font: 850 76px/1 var(--titulos); color: var(--vino); }
+    .saldo strong { font: 600 44px/1.2 var(--titulos); }
     .cobro { display: grid; gap: 14px; }
-    .hecho { margin-top: 16px; padding: 10px 16px; border-radius: 6px; background: var(--masa); font-weight: 650; }
-    .canjes { display: grid; gap: 10px; margin-top: 12px; color: var(--vino); }
+    .hecho { margin-top: 16px; padding: 10px 16px; border-radius: 2px; background: var(--gris); font-weight: 600; }
+    .canjes { display: grid; gap: 10px; margin-top: 12px; }
     @media (max-width: 760px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
   `,
 })

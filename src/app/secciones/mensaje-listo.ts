@@ -11,16 +11,15 @@ import { copiar } from '../servicios/memoria';
     <pre>{{ texto() }}</pre>
     <div>
       @if (negocio.whatsapp) { <a class="boton" [href]="whatsapp()" target="_blank" rel="noopener">Enviar por WhatsApp</a> }
-      <a class="boton vino" [href]="correo()">Abrir mi correo</a>
+      <a class="boton" [href]="correo()">Abrir mi correo</a>
       <button class="boton linea" type="button" (click)="copiarTexto()">{{ aviso() || 'Copiar mensaje' }}</button>
       <button class="boton linea" type="button" (click)="volver.emit()">Editar</button>
     </div>
   `,
   styles: `
-    :host { display: block; color: var(--tinta); }
-    h3 { font-size: 24px; }
+    :host { display: block; }
     p { margin-top: 8px; overflow-wrap: anywhere; }
-    pre { margin: 18px 0; padding: 18px; border-radius: 6px; background: var(--masa); font: 16px/1.5 var(--cuerpo); white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre { margin: 16px 0; padding: 16px; border: 1px solid var(--linea); background: var(--gris); font: 16px/1.5 var(--cuerpo); white-space: pre-wrap; overflow-wrap: anywhere; }
     div { display: flex; flex-wrap: wrap; gap: 10px; }
     .boton { flex: 1 1 auto; }
   `,

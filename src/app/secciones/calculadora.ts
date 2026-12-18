@@ -32,24 +32,24 @@ import { PedidoService } from '../servicios/pedido.service';
     </section>
   `,
   styles: `
-    section { background: var(--masa); }
-    .rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-    .personas { margin-top: 36px; }
-    .personas label { font-size: 18px; }
-    output { font: 800 30px var(--titulos); color: var(--vino); margin-left: 6px; }
-    input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--vino); }
-    fieldset { border: 0; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    legend { font-weight: 650; font-size: 18px; margin-bottom: 10px; padding: 0; }
+    section { background: var(--gris); border-block: 1px solid var(--linea); }
+    .rejilla { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+    .personas { margin-top: 28px; }
+    output { font-weight: 600; }
+    input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--acento); }
+    fieldset { border: 0; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    legend { font-weight: 600; font-size: 16px; margin-bottom: 8px; padding: 0; }
     fieldset label { position: relative; cursor: pointer; }
     fieldset input { position: absolute; opacity: 0; inset: 0; }
-    fieldset span { display: block; height: 100%; padding: 12px 14px; border: 2px solid var(--vino); border-radius: 8px; font-weight: 700; line-height: 1.3; }
-    fieldset small { display: block; font-weight: 500; font-size: 14px; }
-    fieldset input:checked + span { background: var(--vino); color: #fff; }
-    fieldset input:focus-visible + span { outline: 3px solid var(--naranja); outline-offset: 3px; }
-    .resultado { background: var(--vino); color: #fff; padding: clamp(28px, 4vw, 48px); border-radius: 8px; }
-    .kilos { font: 850 clamp(52px, 7.5vw, 92px)/1 var(--titulos); letter-spacing: -.03em; color: var(--naranja); margin-bottom: 14px; }
-    .costo { margin-block: 20px; font: 800 30px var(--titulos); }
-    .costo small { font: 500 15px var(--cuerpo); }
+    fieldset span { display: block; height: 100%; padding: 11px 14px; border: 1px solid #8a8a87; border-radius: 2px; background: #fff; line-height: 1.35; }
+    fieldset small { display: block; font-size: 15px; color: var(--texto); }
+    fieldset input:checked + span { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); font-weight: 600; }
+    fieldset input:checked + span small { font-weight: 400; }
+    fieldset input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 3px; }
+    .resultado { background: #fff; border: 1px solid var(--linea); border-top: 2px solid var(--acento); padding: clamp(24px, 3vw, 36px); }
+    .kilos { font: 600 38px/1.2 var(--titulos); margin-bottom: 6px; }
+    .costo { margin-block: 16px; font-size: 22px; font-weight: 600; }
+    .costo small { font-size: 16px; font-weight: 400; color: var(--texto); }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 480px) { fieldset { grid-template-columns: minmax(0, 1fr); } }
   `,

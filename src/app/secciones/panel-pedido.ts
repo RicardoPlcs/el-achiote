@@ -24,10 +24,10 @@ const CLAVE = 'achiote.datos-pedido';
         @if (enviado(); as folio) {
           <h3>Pedido {{ folio }} registrado</h3>
           <p>{{ club.miTarjeta() ? 'Tus puntos se suman cuando el negocio lo marque como entregado.' : 'Saca tu tarjeta para sumar puntos en tu próxima compra.' }}</p>
-          <a class="boton vino" href="#mis-puntos" (click)="panel.close()">{{ club.miTarjeta() ? 'Ver mis puntos' : 'Sacar mi tarjeta' }}</a>
+          <a class="boton" href="#mis-puntos" (click)="panel.close()">{{ club.miTarjeta() ? 'Ver mis puntos' : 'Sacar mi tarjeta' }}</a>
         } @else if (!pedido.piezas()) {
           <p>Todavía no agregas nada. Elige algo del menú y aparecerá aquí.</p>
-          <button class="boton vino" type="button" (click)="irAlMenu()">Ver el menú</button>
+          <button class="boton" type="button" (click)="irAlMenu()">Ver el menú</button>
         } @else if (mensaje()) {
           <app-mensaje-listo asunto="Pedido para recoger" [texto]="mensaje()" (volver)="mensaje.set('')"/>
           <button class="texto" type="button" (click)="nuevo()">Ya lo envié</button>
@@ -71,7 +71,7 @@ const CLAVE = 'achiote.datos-pedido';
               <label for="p-nota">Indicaciones (opcional)</label>
               <input id="p-nota" [value]="nota()" (input)="nota.set($any($event.target).value)" placeholder="Por ejemplo, sin cebolla">
             </div>
-            <button class="boton vino todo" type="submit">Preparar pedido</button>
+            <button class="boton todo" type="submit">Preparar pedido</button>
           </form>
           <button class="texto" type="button" (click)="pedido.vaciar()">Vaciar pedido</button>
         }
@@ -79,25 +79,23 @@ const CLAVE = 'achiote.datos-pedido';
     </dialog>
   `,
   styles: `
-    dialog { position: fixed; inset: 0 0 0 auto; width: min(480px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--tinta); overflow-y: auto; overscroll-behavior: contain; }
-    dialog[open] { animation: entra .22s ease-out; }
-    dialog::backdrop { background: rgb(61 0 32 / .6); }
-    @keyframes entra { from { transform: translateX(60px); opacity: 0; } }
+    dialog { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--tinta); overflow-y: auto; overscroll-behavior: contain; }
+    dialog::backdrop { background: rgb(0 0 0 / .5); }
     .contenido { padding: 24px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h2 { font-size: 32px; color: var(--vino); }
-    .cerrar { width: 46px; height: 46px; border: 0; background: none; font-size: 34px; line-height: 1; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h2 { font-size: 26px; }
+    .cerrar { width: 46px; height: 46px; border: 0; background: none; font-size: 30px; line-height: 1; }
     .contenido > .boton { margin-top: 20px; }
-    ul { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--vino); }
+    ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #8a8a87; }
     li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--linea); }
-    li strong { text-align: right; font-size: 18px; }
+    li b, li strong { font-weight: 600; }
+    li strong { text-align: right; }
     small { color: var(--texto); font-size: 15px; }
-    .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font: 800 22px var(--titulos); }
-    .total strong { font-size: 32px; color: var(--vino); }
+    .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font-size: 21px; font-weight: 600; }
+    .total strong { font-weight: 600; }
     .nota { font-size: 15px; color: var(--texto); }
-    form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 24px; }
-    .todo { grid-column: 1 / -1; }
-    .texto { display: block; margin: 12px auto 0; min-height: 44px; border: 0; background: none; color: var(--vino); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+    .texto { display: block; margin: 10px auto 0; min-height: 44px; border: 0; background: none; color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   `,
 })
 export class PanelPedido {

@@ -17,21 +17,21 @@ import { leerPase } from '../servicios/pase';
         <label for="l-codigo">O escribe el código</label>
         <input #codigo id="l-codigo" autocomplete="off" autocapitalize="characters" placeholder="ACH-XXXX-XXXX">
       </div>
-      <button class="boton vino" type="submit">Buscar</button>
+      <button class="boton" type="submit">Buscar</button>
     </form>
     <label class="foto">Leer desde una foto del QR<input type="file" accept="image/*" (change)="foto($event)"></label>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
   `,
   styles: `
     :host { display: grid; gap: 16px; }
-    .visor { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--vino); overflow: hidden; }
+    .visor { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 2px; background: var(--gris); border: 1px solid var(--linea); overflow: hidden; }
     video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
     .activo video { visibility: visible; }
     .visor .boton { position: relative; }
     form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
-    .foto { position: relative; min-height: 44px; display: flex; align-items: center; color: var(--vino); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    .foto { position: relative; min-height: 44px; display: flex; align-items: center; color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .foto:focus-within { outline: 3px solid var(--naranja); outline-offset: 3px; }
+    .foto:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
   `,
 })
 export class LectorQr implements OnDestroy {

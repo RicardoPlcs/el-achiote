@@ -16,7 +16,7 @@ type Pestana = 'Puntos' | 'Pedidos' | 'Menú' | 'Clientes';
         <h1>Panel del negocio</h1>
         <div class="pestanas" role="group" aria-label="Secciones del panel">
           @for (p of pestanas; track p) {
-            <button type="button" [attr.aria-pressed]="actual() === p" (click)="actual.set(p)">{{ p }}@if (p === 'Pedidos' && nuevos()) { <b>{{ nuevos() }}</b> }</button>
+            <button type="button" [attr.aria-pressed]="actual() === p" (click)="actual.set(p)">{{ p }}@if (p === 'Pedidos' && nuevos()) { <b>({{ nuevos() }})</b> }</button>
           }
         </div>
       </div>
@@ -32,16 +32,16 @@ type Pestana = 'Puntos' | 'Pedidos' | 'Menú' | 'Clientes';
     </div>
   `,
   styles: `
-    .cabeza { background: var(--vino); color: #fff; padding-top: 40px; }
-    h1 { font-size: clamp(32px, 4.4vw, 46px); }
-    .pestanas { display: flex; gap: 4px; margin-top: 28px; overflow-x: auto; }
-    button { flex: none; min-height: 50px; padding: 8px 20px; border: 0; border-radius: 8px 8px 0 0; background: none; color: #fff; font-weight: 650; }
+    .cabeza { background: var(--gris); border-bottom: 1px solid var(--linea); padding-top: 36px; }
+    h1 { font-size: clamp(28px, 3.4vw, 36px); }
+    .pestanas { display: flex; gap: 28px; margin-top: 20px; overflow-x: auto; }
+    button { flex: none; min-height: 50px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; }
     button:focus-visible { outline-offset: -4px; }
-    button[aria-pressed=true] { background: #fff; color: var(--vino); }
-    b { margin-left: 8px; padding: 2px 9px; border-radius: 12px; background: var(--naranja); color: var(--tinta); font-size: 14px; }
+    button[aria-pressed=true] { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+    b { margin-left: 6px; font-weight: 600; }
     .cuerpo { padding-block: 28px 80px; min-height: 60vh; }
     .demo { margin-bottom: 36px; }
-    @media (max-width: 480px) { button { padding-inline: 11px; } }
+    @media (max-width: 480px) { .pestanas { gap: 22px; } }
   `,
 })
 export class Panel {

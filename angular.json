@@ -51,8 +51,8 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource-variable/red-hat-display/index.css",
-              "node_modules/@fontsource-variable/red-hat-text/index.css",
+              "node_modules/@fontsource-variable/source-serif-4/index.css",
+              "node_modules/@fontsource-variable/source-sans-3/index.css",
               "src/styles.css"
             ]
           },
