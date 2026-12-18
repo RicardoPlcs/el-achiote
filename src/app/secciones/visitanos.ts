@@ -53,7 +53,6 @@ import { Copiador } from '../servicios/memoria';
   styles: `
     .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 88px); }
     .estado { margin-top: 18px; font-weight: 650; font-size: 18px; }
-    .luz.si { background: #6fd98a; border-color: #6fd98a; }
     table { width: 100%; margin-top: 20px; border-collapse: collapse; }
     th, td { padding: 13px 14px; border-bottom: 1px solid var(--linea-clara); text-align: left; font-weight: 500; }
     td { text-align: right; font-variant-numeric: tabular-nums; }

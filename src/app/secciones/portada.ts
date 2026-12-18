@@ -35,7 +35,7 @@ import { NEGOCIO } from '../datos/negocio';
     .texto p { margin-top: 22px; font-size: 19px; max-width: 44ch; }
     .acciones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
     .plato { display: block; width: 122%; height: auto; margin-block: -24px; }
-    .datos { position: relative; background: var(--naranja); color: var(--tinta); font-weight: 650; }
+    .datos { position: relative; background: var(--vino); border-block: 1px solid var(--linea-clara); font-weight: 650; }
     .datos .ancho { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding-block: 18px; }
     @media (max-width: 860px) {
       .rejilla { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }

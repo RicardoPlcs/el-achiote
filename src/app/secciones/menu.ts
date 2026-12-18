@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CATEGORIAS, Categoria } from '../datos/menu';
 import { MenuService } from '../servicios/menu.service';
@@ -7,26 +7,16 @@ import { Buscador, simple } from './buscador';
 
 @Component({
   selector: 'app-menu',
-  imports: [Buscador, CurrencyPipe],
+  imports: [Buscador, CurrencyPipe, NgTemplateOutlet],
   template: `
     <section id="menu" class="seccion">
       <div class="ancho">
-        <h2>Menú</h2>
-        <p class="guia">Agrega lo que se te antoje y elige a qué hora pasas a recogerlo.</p>
-
-        <div class="filtros">
-          <div class="categorias" role="group" aria-label="Secciones de la carta">
-            @for (c of secciones; track c) {
-              <button type="button" [attr.aria-pressed]="categoria() === c" (click)="pasar(c)">{{ c ?? 'Todo' }}</button>
-            }
-          </div>
-          <app-buscador [texto]="busqueda()" (textoChange)="busqueda.set($event); pasar(null)"/>
-        </div>
-
         <div class="cuaderno" #cuaderno [class.atras]="atras()">
+          <div class="cabeza"><ng-container [ngTemplateOutlet]="cabeza" [ngTemplateOutletContext]="{ $implicit: true }"/></div>
           @for (h of [hoja()]; track h.seccion) {
             <div class="hoja" animate.enter="entra" animate.leave="sale">
               <div class="contenido">
+                <div class="cabeza copia" inert aria-hidden="true"><ng-container [ngTemplateOutlet]="cabeza"/></div>
                 <div class="columnas" [class.una]="h.grupos.length < 2">
                   @for (g of h.grupos; track g.categoria) {
                     <h3>{{ g.categoria }}</h3>
@@ -68,26 +58,50 @@ import { Buscador, simple } from './buscador';
         </div>
       </div>
     </section>
+
+    <!-- Se dibuja dos veces: una fija, que es la que se usa, y una copia en cada hoja para que gire con ella. -->
+    <ng-template #cabeza let-fija>
+      <h2>Menú</h2>
+      <p class="guia">Agrega lo que se te antoje y elige a qué hora pasas a recogerlo.</p>
+      <div class="filtros">
+        <div class="categorias" role="group" aria-label="Secciones de la carta">
+          @for (c of secciones; track c) {
+            <button type="button" [attr.aria-pressed]="categoria() === c" (click)="pasar(c)">{{ c ?? 'Todo' }}</button>
+          }
+        </div>
+        @if (fija) {
+          <app-buscador class="buscar" [texto]="busqueda()" (textoChange)="busqueda.set($event); pasar(null)"/>
+        } @else {
+          <div class="campo buscar"><input type="search" placeholder="Buscar en el menú" [value]="busqueda()"></div>
+        }
+      </div>
+    </ng-template>
   `,
   styles: `
-    .filtros, .categorias, .flechas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .filtros { justify-content: space-between; gap: 14px; margin-top: 28px; }
-    app-buscador { flex: 0 1 280px; }
-    .categorias button { min-height: 46px; padding: 8px 16px; border: 1.5px solid #fff; border-radius: 8px; background: none; color: #fff; font-weight: 650; }
-    .categorias button:hover { background: rgb(255 255 255 / .15); }
-    .categorias button[aria-pressed=true] { background: var(--naranja); border-color: var(--naranja); color: var(--tinta); }
+    h2 { font-size: clamp(44px, 6vw, 68px); color: var(--vino); }
+    .guia { margin-inline: auto; }
+    .filtros, .categorias, .flechas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; }
+    .filtros { gap: 14px; margin-top: 24px; }
+    .buscar { flex: 0 1 260px; text-align: left; }
+    .categorias button { min-height: 46px; padding: 8px 16px; border: 1.5px solid var(--vino); border-radius: 8px; background: none; color: var(--vino); font-weight: 650; }
+    .categorias button:hover { background: var(--masa); }
+    .categorias button[aria-pressed=true] { background: var(--vino); color: #fff; }
 
     /* Cuaderno: las sombras de abajo son las demás hojas y ::after es la espiral, siempre encima. */
-    .cuaderno { position: relative; margin: 32px 10px 26px 22px; background: #fff; color: var(--tinta); perspective: 2600px; scroll-margin-top: 96px;
+    .cuaderno { position: relative; margin: 0 10px 26px 22px; background: #fff; color: var(--tinta); perspective: 2600px; scroll-margin-top: 96px;
       box-shadow: 4px 4px 0 -1px #f3e4ea, 5px 5px 0 #b98fa2, 9px 9px 0 -1px #f3e4ea, 10px 10px 0 #b98fa2; }
     .cuaderno::after { content: ''; position: absolute; z-index: 4; inset: 14px auto 14px -24px; width: 52px; pointer-events: none;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='38'%3E%3Ccircle cx='42' cy='21' r='5.5' fill='%237b003e'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M42 20C38 4 8 4 6 17c-1 9 12 11 20 8' stroke='%233d0020' stroke-width='6'/%3E%3Cpath d='M42 20C38 4 8 4 6 17c-1 9 12 11 20 8' stroke='%23e9dfe3' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 52px 38px round; }
     .hoja { position: relative; min-height: 600px; background: #fff; transform-origin: left; text-align: center; }
-    .contenido { padding: 36px clamp(20px, 4vw, 56px) 40px clamp(44px, 6vw, 84px); }
+    .contenido, .cuaderno > .cabeza { padding: 36px clamp(20px, 4vw, 56px) 40px clamp(44px, 6vw, 84px); }
+    .cuaderno > .cabeza { position: absolute; z-index: 1; inset: 0 0 auto; text-align: center; }
+    /* La copia aparta el espacio de la cabeza fija y solo se ve mientras la hoja gira. */
+    .copia { margin-bottom: 28px; visibility: hidden; }
+    .sale .copia, .atras .entra .copia { visibility: visible; }
     /* Hacia adelante gira la hoja que se va; hacia atrás regresa la que entra. */
     .sale { position: absolute; inset: 0 0 auto; pointer-events: none; animation: girar .95s ease-in-out forwards; z-index: 2; }
     .sale .contenido { animation: reverso .95s ease-in-out forwards; }
-    .atras .sale { animation-name: quieta; z-index: 0; }
+    .atras .sale { animation-name: quieta; z-index: 1; }
     .atras .sale .contenido { animation: none; }
     .atras .entra { animation: girar .95s ease-in-out reverse; z-index: 2; }
     .atras .entra .contenido { animation: reverso .95s ease-in-out reverse; }
@@ -114,7 +128,7 @@ import { Buscador, simple } from './buscador';
     i { flex: 1 0 16px; border-bottom: 2px dotted #a77a8d; }
     strong { flex: none; font: 800 21px var(--titulos); color: var(--vino); }
     li p { font-size: 16px; line-height: 1.4; color: var(--texto); }
-    li .boton { min-height: 44px; padding: 6px 14px; color: var(--vino); font-size: 16px; }
+    li .boton { min-height: 44px; padding: 6px 14px; color: var(--vino); }
     .agotado { font-weight: 650; font-size: 15px; color: var(--texto); }
     .vacio { display: grid; gap: 16px; justify-items: center; }
     .flechas { justify-content: space-between; }
@@ -122,13 +136,11 @@ import { Buscador, simple } from './buscador';
     @media (max-width: 600px) {
       .cuaderno { margin-inline: 12px 4px; }
       .cuaderno::after { left: -20px; scale: .8 1; transform-origin: left; }
-      .contenido { padding: 24px 14px 28px 32px; }
-      .flechas .boton { padding-inline: 14px; }
+      .contenido, .cuaderno > .cabeza { padding: 24px 14px 28px 32px; }
       .categorias button { padding-inline: 12px; }
-      app-buscador { flex: 1 1 100%; }
+      .buscar { flex: 1 1 100%; }
       li { grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: start; }
       img { grid-row: span 3; width: 64px; height: 64px; }
-      h4 { font-size: 18px; }
       li .boton, .cantidad, .agotado { grid-column: 2; justify-self: end; margin-top: 4px; }
     }
   `,
