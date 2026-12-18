@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NEGOCIO, SEMANA, telefonoLegible } from '../datos/negocio';
 import { HorarioService, formatoHora } from '../servicios/horario.service';
-import { copiar } from '../servicios/memoria';
+import { Copiador } from '../servicios/memoria';
 
 @Component({
   selector: 'app-visitanos',
@@ -44,7 +44,7 @@ import { copiar } from '../servicios/memoria';
           <div class="acciones">
             <a class="boton vino" [href]="mapa" target="_blank" rel="noopener">Abrir en Google Maps</a>
             @if (negocio.telefono) { <a class="boton linea" [href]="'tel:+52' + negocio.telefono">Llamar al {{ telefono }}</a> }
-            <button class="boton linea" type="button" (click)="copiarDireccion()">{{ aviso() || 'Copiar dirección' }}</button>
+            <button class="boton linea" type="button" (click)="copiador.copiar(direccion, 'Dirección copiada')">{{ copiador.aviso() || 'Copiar dirección' }}</button>
           </div>
         </div>
       </div>
@@ -53,8 +53,7 @@ import { copiar } from '../servicios/memoria';
   styles: `
     .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 88px); }
     .estado { margin-top: 18px; font-weight: 650; font-size: 18px; }
-    .luz { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; border: 2.5px solid var(--vino); }
-    .luz.si { background: #1f7a33; border-color: #1f7a33; }
+    .luz { color: var(--vino); }
     table { width: 100%; margin-top: 20px; border-collapse: collapse; }
     th, td { padding: 13px 14px; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 500; }
     td { text-align: right; font-variant-numeric: tabular-nums; }
@@ -74,11 +73,12 @@ export class Visitanos {
   protected readonly horario = inject(HorarioService);
   protected readonly negocio = NEGOCIO;
   protected readonly telefono = telefonoLegible(NEGOCIO.telefono);
-  protected readonly aviso = signal('');
-  private readonly direccion = `${NEGOCIO.calle}, ${NEGOCIO.ciudad}`;
-  protected readonly mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`El Achiote Cochinita Pibil, ${this.direccion}`)}&query_place_id=${NEGOCIO.fichaGoogle}`;
+  protected readonly copiador = new Copiador();
+  protected readonly direccion = `${NEGOCIO.calle}, ${NEGOCIO.ciudad}`;
+  private readonly lugar = encodeURIComponent(`El Achiote Cochinita Pibil, ${this.direccion}`);
+  protected readonly mapa = `https://www.google.com/maps/search/?api=1&query=${this.lugar}&query_place_id=${NEGOCIO.fichaGoogle}`;
   protected readonly mapaInteractivo = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    `https://www.google.com/maps?q=${encodeURIComponent(`El Achiote Cochinita Pibil, ${this.direccion}`)}&z=17&hl=es&output=embed`,
+    `https://www.google.com/maps?q=${this.lugar}&z=17&hl=es&output=embed`,
   );
   /** Si el sitio donde está publicada la página no permite mapas externos, queda visible el croquis. */
   protected readonly mapaBloqueado = signal(false);
@@ -96,9 +96,4 @@ export class Visitanos {
     const { nombre, abre, cierra } = SEMANA[indice];
     return { indice, nombre, horas: abre === null || cierra === null ? 'Cerrado' : `${formatoHora(abre)} a ${formatoHora(cierra)}` };
   });
-
-  protected async copiarDireccion(): Promise<void> {
-    this.aviso.set((await copiar(this.direccion)) ? 'Dirección copiada' : 'No se pudo copiar');
-    setTimeout(() => this.aviso.set(''), 2500);
-  }
 }

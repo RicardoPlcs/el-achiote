@@ -1,6 +1,6 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { NEGOCIO } from '../datos/negocio';
-import { copiar } from '../servicios/memoria';
+import { Copiador } from '../servicios/memoria';
 
 /** Muestra un mensaje terminado y las formas de mandarlo al negocio. */
 @Component({
@@ -12,7 +12,7 @@ import { copiar } from '../servicios/memoria';
     <div>
       @if (negocio.whatsapp) { <a class="boton" [href]="whatsapp()" target="_blank" rel="noopener">Enviar por WhatsApp</a> }
       <a class="boton vino" [href]="correo()">Abrir mi correo</a>
-      <button class="boton linea" type="button" (click)="copiarTexto()">{{ aviso() || 'Copiar mensaje' }}</button>
+      <button class="boton linea" type="button" (click)="copiador.copiar(texto(), 'Mensaje copiado')">{{ copiador.aviso() || 'Copiar mensaje' }}</button>
       <button class="boton linea" type="button" (click)="volver.emit()">Editar</button>
     </div>
   `,
@@ -30,14 +30,9 @@ export class MensajeListo {
   readonly texto = input.required<string>();
   readonly volver = output<void>();
   protected readonly negocio = NEGOCIO;
-  protected readonly aviso = signal('');
+  protected readonly copiador = new Copiador();
   protected readonly correo = computed(
     () => `mailto:${NEGOCIO.correo}?subject=${encodeURIComponent(this.asunto())}&body=${encodeURIComponent(this.texto())}`,
   );
   protected readonly whatsapp = computed(() => `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(this.texto())}`);
-
-  protected async copiarTexto(): Promise<void> {
-    this.aviso.set((await copiar(this.texto())) ? 'Mensaje copiado' : 'No se pudo copiar');
-    setTimeout(() => this.aviso.set(''), 2500);
-  }
 }

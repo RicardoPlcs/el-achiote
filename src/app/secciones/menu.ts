@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CATEGORIAS, Categoria, PRECIOS_DE_EJEMPLO } from '../datos/menu';
-import { FOTOS_PROVISIONALES } from '../datos/fotos';
+import { CREDITOS } from '../datos/fotos';
 import { MenuService } from '../servicios/menu.service';
 import { PedidoService } from '../servicios/pedido.service';
 import { Buscador, simple } from './buscador';
@@ -96,7 +96,7 @@ export class Menu {
   private readonly menu = inject(MenuService);
   protected readonly pedido = inject(PedidoService);
   protected readonly categorias = CATEGORIAS;
-  protected readonly fotosProvisionales = FOTOS_PROVISIONALES;
+  protected readonly fotosProvisionales = CREDITOS.length > 0;
   protected readonly ejemplo = PRECIOS_DE_EJEMPLO;
   protected readonly categoria = signal<Categoria | null>(null);
   protected readonly busqueda = signal('');

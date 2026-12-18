@@ -7,7 +7,7 @@ import { NEGOCIO, telefonoLegible } from '../datos/negocio';
   template: `
     <footer>
       <div class="ancho">
-        <img src="img/logo.png" alt="El Achiote" width="550" height="252" loading="lazy">
+        <img src="img/logo.webp" alt="El Achiote" width="550" height="252" loading="lazy">
         <address>{{ n.calle }}<br>{{ n.ciudad }}</address>
         <p>Martes a sábado<br>10:00 a.m. a 5:00 p.m.</p>
         <p><a [href]="'mailto:' + n.correo">{{ n.correo }}</a>

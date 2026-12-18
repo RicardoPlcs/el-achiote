@@ -5,7 +5,7 @@ import { PedidoService } from '../servicios/pedido.service';
   selector: 'app-encabezado',
   template: `
     <div class="ancho barra">
-      <a href="#inicio" class="logo"><img src="img/logo.png" alt="El Achiote, inicio" width="550" height="252"></a>
+      <a href="#inicio" class="logo"><img src="img/logo.webp" alt="El Achiote, inicio" width="550" height="252"></a>
       <nav id="navegacion" [class.abierta]="abierta()" aria-label="Principal">
         @for (e of enlaces; track e.destino) {
           <a [href]="'#' + e.destino" (click)="abierta.set(false)">{{ e.texto }}</a>

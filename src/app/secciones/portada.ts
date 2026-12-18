@@ -37,8 +37,6 @@ import { NEGOCIO } from '../datos/negocio';
     .plato { display: block; width: 122%; height: auto; margin-block: -24px; }
     .datos { position: relative; background: var(--naranja); color: var(--tinta); font-weight: 650; }
     .datos .ancho { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding-block: 18px; }
-    .luz { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; border: 2.5px solid var(--tinta); }
-    .luz.si { background: #1f6328; border-color: #1f6328; }
     @media (max-width: 860px) {
       .rejilla { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
       .texto { padding-block: 36px 20px; }

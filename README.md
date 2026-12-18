@@ -57,7 +57,6 @@ Cada cambio en la rama `main` se publica solo en https://ricardoplcs.github.io/e
 - `src/app/secciones`: un componente por cada parte de la página.
 - `src/app/servicios`: almacén de datos, menú, pedido, puntos y horario.
 - `src/app/datos`: la información del negocio.
-- `herramientas/ilustraciones.py`: genera los dibujos SVG de los platillos.
 
 ## Cuando agregues la base de datos
 

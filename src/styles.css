@@ -5,7 +5,6 @@
   --tinta: #3d0020;
   --naranja: #fc931e;
   --masa: #f6d9b8;
-  --blanco: #fff;
   --texto: #54303f;
   --linea: #e6cdd8;
   --titulos: 'Red Hat Display Variable', system-ui, sans-serif;
@@ -13,7 +12,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-body { margin: 0; background: var(--blanco); color: var(--tinta); font: 17px/1.55 var(--cuerpo); overflow-x: clip; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 17px/1.55 var(--cuerpo); overflow-x: clip; }
 body.sin-scroll { overflow: hidden; }
 h1, h2, h3 { font-family: var(--titulos); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(32px, 4.4vw, 50px); }
@@ -40,17 +39,19 @@ button { cursor: pointer; }
 .enlace { min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--vino); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .demo { padding: 14px 18px; border-radius: 6px; background: var(--masa); font-size: 16px; }
 .campo { display: grid; gap: 6px; align-content: start; }
-.campo label, .campo .etiqueta { font-weight: 650; font-size: 15px; }
+.campo label { font-weight: 650; font-size: 15px; }
 .campo input, .campo select, .campo textarea {
   width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid #a77a8d; border-radius: 6px; background: #fff; color: var(--tinta); font-size: 16px;
 }
 .campo textarea { min-height: 120px; resize: vertical; }
-.campo .ng-invalid.ng-touched { border-color: #c4161c; box-shadow: 0 0 0 1px #c4161c; }
+.campo [aria-invalid=true] { border-color: #c4161c; box-shadow: 0 0 0 1px #c4161c; }
 .error { color: #b00f16; font-size: 15px; font-weight: 600; }
 .cantidad { display: inline-flex; align-items: center; border: 1.5px solid var(--vino); border-radius: 8px; background: #fff; color: var(--vino); }
 .cantidad button { width: 44px; height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; font-weight: 600; }
 .cantidad button:hover { background: var(--masa); }
 .cantidad span { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.luz { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; border: 2.5px solid currentColor; }
+.luz.si { background: #1f6328; border-color: #1f6328; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

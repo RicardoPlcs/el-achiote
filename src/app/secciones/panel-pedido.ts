@@ -31,7 +31,7 @@ const CLAVE = 'achiote.datos-pedido';
         } @else if (mensaje()) {
           <app-mensaje-listo asunto="Pedido para recoger" [texto]="mensaje()" (volver)="mensaje.set('')"/>
           @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
-          <button class="texto" type="button" [disabled]="tarea.ocupada()" (click)="nuevo()">Ya lo envié</button>
+          <button class="enlace" type="button" [disabled]="tarea.ocupada()" (click)="nuevo()">Ya lo envié</button>
         } @else {
           <ul>
             @for (r of pedido.renglones(); track r.platillo.id) {
@@ -51,30 +51,30 @@ const CLAVE = 'achiote.datos-pedido';
           <p class="nota">@if (ejemplo) { Precios de ejemplo. } Pagas al recoger en el local.</p>
 
           <form (submit)="preparar($event)" novalidate>
-            <div class="campo todo">
+            <div class="campo">
               <label for="p-nombre">¿A nombre de quién?</label>
               <input id="p-nombre" autocomplete="name" [value]="nombre()" (input)="nombre.set($any($event.target).value)" aria-describedby="p-error">
               @if (intento() && !nombre().trim()) { <p id="p-error" class="error">Escribe un nombre para entregar el pedido.</p> }
             </div>
-            <div class="campo todo">
+            <div class="campo">
               <label for="p-dia">Día</label>
               <select id="p-dia" (change)="dia.set($any($event.target).value)">
                 @for (d of horario.recoleccion(); track d.clave) { <option [value]="d.clave" [selected]="d.clave === diaElegido()?.clave">{{ d.etiqueta }}</option> }
               </select>
             </div>
-            <div class="campo todo">
+            <div class="campo">
               <label for="p-hora">Hora</label>
               <select id="p-hora" (change)="hora.set($any($event.target).value)">
                 @for (h of diaElegido()?.horas; track h) { <option [value]="h" [selected]="h === horaElegida()">{{ h }}</option> }
               </select>
             </div>
-            <div class="campo todo">
+            <div class="campo">
               <label for="p-nota">Indicaciones (opcional)</label>
               <input id="p-nota" [value]="nota()" (input)="nota.set($any($event.target).value)" placeholder="Por ejemplo, sin cebolla">
             </div>
-            <button class="boton vino todo" type="submit">Preparar pedido</button>
+            <button class="boton vino" type="submit">Preparar pedido</button>
           </form>
-          <button class="texto" type="button" (click)="pedido.vaciar()">Vaciar pedido</button>
+          <button class="enlace" type="button" (click)="pedido.vaciar()">Vaciar pedido</button>
         }
       </div>
     </dialog>
@@ -97,8 +97,7 @@ const CLAVE = 'achiote.datos-pedido';
     .total strong { font-size: 32px; color: var(--vino); }
     .nota { font-size: 15px; color: var(--texto); }
     form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 24px; }
-    .todo { grid-column: 1 / -1; }
-    .texto { display: block; margin: 12px auto 0; min-height: 44px; border: 0; background: none; color: var(--vino); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    .contenido > .enlace { display: block; margin: 12px auto 0; }
   `,
 })
 export class PanelPedido {

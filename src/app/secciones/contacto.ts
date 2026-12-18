@@ -1,15 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, signal } from '@angular/core';
 import { NEGOCIO, telefonoLegible } from '../datos/negocio';
 import { guardar, leer } from '../servicios/memoria';
 import { MensajeListo } from './mensaje-listo';
 
 const CLAVE = 'achiote.contacto';
+const REGLAS = { nombre: /\S/, correo: /^\S+@\S+\.\S{2,}$/, mensaje: /^[^]{10,}$/ };
+type Campo = keyof typeof REGLAS;
 
 @Component({
   selector: 'app-contacto',
-  imports: [ReactiveFormsModule, MensajeListo],
+  imports: [MensajeListo],
   template: `
     <section id="contacto" class="seccion">
       <div class="ancho rejilla">
@@ -21,28 +21,28 @@ const CLAVE = 'achiote.contacto';
         </div>
         <div class="hoja">
           @if (mensaje(); as m) {
-            <app-mensaje-listo [asunto]="f.controls.motivo.value + ' - ' + f.controls.nombre.value" [texto]="m" (volver)="mensaje.set('')"/>
+            <app-mensaje-listo [asunto]="datos().motivo + ' - ' + datos().nombre" [texto]="m" (volver)="mensaje.set('')"/>
           } @else {
-            <form [formGroup]="f" (ngSubmit)="preparar()" novalidate>
+            <form (submit)="preparar($event)" (input)="cambiar($event)" (focusout)="tocar($any($event.target).name)" novalidate>
               <div class="campo">
                 <label for="c-nombre">Nombre</label>
-                <input id="c-nombre" formControlName="nombre" autocomplete="name" aria-describedby="e-nombre">
+                <input id="c-nombre" name="nombre" [value]="datos().nombre" [attr.aria-invalid]="falla('nombre')" autocomplete="name" aria-describedby="e-nombre">
                 @if (falla('nombre')) { <p id="e-nombre" class="error">Escribe tu nombre.</p> }
               </div>
               <div class="campo">
                 <label for="c-correo">Correo</label>
-                <input id="c-correo" type="email" formControlName="correo" autocomplete="email" aria-describedby="e-correo">
+                <input id="c-correo" type="email" name="correo" [value]="datos().correo" [attr.aria-invalid]="falla('correo')" autocomplete="email" aria-describedby="e-correo">
                 @if (falla('correo')) { <p id="e-correo" class="error">Escribe un correo válido, como nombre&#64;correo.com.</p> }
               </div>
               <div class="campo todo">
                 <label for="c-motivo">Motivo</label>
-                <select id="c-motivo" formControlName="motivo">
-                  @for (m of motivos; track m) { <option [value]="m">{{ m }}</option> }
+                <select id="c-motivo" name="motivo">
+                  @for (m of motivos; track m) { <option [value]="m" [selected]="m === datos().motivo">{{ m }}</option> }
                 </select>
               </div>
               <div class="campo todo">
                 <label for="c-mensaje">Mensaje</label>
-                <textarea id="c-mensaje" formControlName="mensaje" aria-describedby="e-mensaje"></textarea>
+                <textarea id="c-mensaje" name="mensaje" [value]="datos().mensaje" [attr.aria-invalid]="falla('mensaje')" aria-describedby="e-mensaje"></textarea>
                 @if (falla('mensaje')) { <p id="e-mensaje" class="error">Cuéntanos un poco más, al menos 10 letras.</p> }
               </div>
               <button class="boton vino todo" type="submit">Preparar mensaje</button>
@@ -68,30 +68,31 @@ export class Contacto {
   protected readonly telefono = telefonoLegible(NEGOCIO.telefono);
   protected readonly motivos = ['Pedido grande', 'Factura', 'Comentario', 'Otra duda'];
   protected readonly mensaje = signal('');
-  protected readonly f = inject(NonNullableFormBuilder).group({
-    nombre: ['', [Validators.required, Validators.pattern(/\S/)]],
-    correo: ['', [Validators.required, Validators.pattern(/^\S+@\S+\.\S{2,}$/)]],
-    motivo: [this.motivos[0]],
-    mensaje: ['', [Validators.required, Validators.minLength(10)]],
-  });
+  protected readonly datos = signal({ nombre: '', correo: '', motivo: this.motivos[0], mensaje: '', ...leer(CLAVE, {}) });
+  /** Campos que la persona ya visitó: solo en esos se muestra el error. */
+  private readonly tocados = signal<readonly string[]>([]);
 
-  constructor() {
-    this.f.patchValue(leer(CLAVE, {}));
-    this.f.valueChanges.pipe(takeUntilDestroyed()).subscribe((v) => guardar(CLAVE, v));
+  protected cambiar(e: Event): void {
+    const campo = e.target as HTMLInputElement;
+    this.datos.update((d) => ({ ...d, [campo.name]: campo.value }));
+    guardar(CLAVE, this.datos());
   }
 
-  protected falla(campo: 'nombre' | 'correo' | 'mensaje'): boolean {
-    const c = this.f.controls[campo];
-    return c.invalid && c.touched;
+  protected tocar(...campos: string[]): void {
+    this.tocados.update((t) => [...t, ...campos]);
   }
 
-  protected preparar(): void {
-    this.f.markAllAsTouched();
-    if (this.f.invalid) {
-      document.querySelector<HTMLElement>('#contacto .ng-invalid[id]')?.focus();
-      return;
-    }
-    const v = this.f.getRawValue();
+  protected falla(campo: Campo): boolean {
+    return this.tocados().includes(campo) && !REGLAS[campo].test(this.datos()[campo]);
+  }
+
+  protected preparar(e: Event): void {
+    e.preventDefault();
+    const campos = Object.keys(REGLAS) as Campo[];
+    this.tocar(...campos);
+    const primero = campos.find((c) => this.falla(c));
+    if (primero) return document.getElementById(`c-${primero}`)?.focus();
+    const v = this.datos();
     this.mensaje.set(`Hola, soy ${v.nombre.trim()}.\n\n${v.mensaje.trim()}\n\nMotivo: ${v.motivo}\nMi correo: ${v.correo.trim()}`);
   }
 }

@@ -1,13 +1,11 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { MenuService } from './menu.service';
-import { guardar, leer } from './memoria';
-
-const CLAVE = 'achiote.pedido';
+import { senalGuardada } from './memoria';
 
 @Injectable({ providedIn: 'root' })
 export class PedidoService {
   private readonly menu = inject(MenuService);
-  private readonly cantidades = signal<Record<string, number>>(leer(CLAVE, {}));
+  private readonly cantidades = senalGuardada<Record<string, number>>('achiote.pedido', {});
 
   readonly panelAbierto = signal(false);
 
@@ -18,10 +16,6 @@ export class PedidoService {
   );
   readonly piezas = computed(() => this.renglones().reduce((s, r) => s + r.cantidad, 0));
   readonly total = computed(() => this.renglones().reduce((s, r) => s + r.importe, 0));
-
-  constructor() {
-    effect(() => guardar(CLAVE, this.cantidades()));
-  }
 
   cantidad(id: string): number {
     return this.cantidades()[id] ?? 0;

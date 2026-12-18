@@ -1,5 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
-import qrcode from 'qrcode-generator';
+import { dibujarQr } from './codigo-qr';
 
 const TIENDA = 'https://play.google.com/store/apps/details?id=com.google.android.apps.walletnfcrel';
 const ABRIR_GOOGLE =
@@ -44,16 +44,11 @@ export class Wallet {
 
   /** Imagen con el código fijo de la tarjeta. Solo sirve para sumar puntos. */
   protected readonly imagen = computed(() => {
-    const q = qrcode(0, 'M');
-    q.addData(this.codigo());
-    q.make();
-    const n = q.getModuleCount();
+    const { trazo, lado } = dibujarQr(this.codigo());
     const lienzo = document.createElement('canvas');
     lienzo.width = 720;
     lienzo.height = 900;
     const c = lienzo.getContext('2d')!;
-    const m = Math.floor(560 / n);
-    const x0 = Math.round((720 - m * n) / 2);
     c.fillStyle = '#fff';
     c.fillRect(0, 0, 720, 900);
     c.fillStyle = '#9c0049';
@@ -63,9 +58,11 @@ export class Wallet {
     c.font = '800 58px "Red Hat Display Variable", sans-serif';
     c.fillText('El Achiote', 360, 86);
     c.fillStyle = '#000';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) c.fillRect(x0 + x * m, 190 + y * m, m, m);
     c.font = '700 46px "Red Hat Display Variable", sans-serif';
-    c.fillText(this.codigo(), 360, 190 + m * n + 80);
+    c.fillText(this.codigo(), 360, 830);
+    const m = Math.floor(690 / lado);
+    c.setTransform(m, 0, 0, m, Math.round((720 - m * lado) / 2), 135);
+    c.fill(new Path2D(trazo));
     return lienzo.toDataURL('image/png');
   });
 }

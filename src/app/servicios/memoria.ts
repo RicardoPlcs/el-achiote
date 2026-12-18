@@ -29,11 +29,12 @@ export function guardar(clave: string, valor: unknown): void {
   } catch { /* almacenamiento no disponible */ }
 }
 
-export async function copiar(texto: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(texto);
-    return true;
-  } catch {
-    return false;
+/** Copia un texto y deja en la señal `aviso` el resultado durante un momento. */
+export class Copiador {
+  readonly aviso = signal('');
+
+  async copiar(texto: string, listo: string): Promise<void> {
+    this.aviso.set(await navigator.clipboard.writeText(texto).then(() => listo, () => 'No se pudo copiar'));
+    setTimeout(() => this.aviso.set(''), 2500);
   }
 }

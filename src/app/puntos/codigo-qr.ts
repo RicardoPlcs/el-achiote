@@ -1,6 +1,23 @@
 import { Component, computed, input } from '@angular/core';
 import qrcode from 'qrcode-generator';
 
+/** Dibujo del QR con su margen. Cada franja seguida de cuadros oscuros es un solo rectángulo. */
+export function dibujarQr(texto: string): { trazo: string; lado: number } {
+  const q = qrcode(0, 'M');
+  q.addData(texto);
+  q.make();
+  const n = q.getModuleCount();
+  let trazo = '';
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const desde = x;
+      while (x < n && q.isDark(y, x)) x++;
+      if (x > desde) trazo += `M${desde + 4} ${y + 4}h${x - desde}v1H${desde + 4}z`;
+    }
+  }
+  return { trazo, lado: n + 8 };
+}
+
 @Component({
   selector: 'app-codigo-qr',
   template: `
@@ -59,21 +76,5 @@ import qrcode from 'qrcode-generator';
 })
 export class CodigoQr {
   readonly texto = input.required<string>();
-
-  /** Cada franja seguida de cuadros oscuros se dibuja como un solo rectángulo. */
-  protected readonly qr = computed(() => {
-    const q = qrcode(0, 'M');
-    q.addData(this.texto());
-    q.make();
-    const n = q.getModuleCount();
-    let trazo = '';
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        const desde = x;
-        while (x < n && q.isDark(y, x)) x++;
-        if (x > desde) trazo += `M${desde + 4} ${y + 4}h${x - desde}v1H${desde + 4}z`;
-      }
-    }
-    return { trazo, lado: n + 8 };
-  });
+  protected readonly qr = computed(() => dibujarQr(this.texto()));
 }
