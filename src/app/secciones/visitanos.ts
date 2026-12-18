@@ -42,7 +42,7 @@ import { Copiador } from '../servicios/memoria';
           <h3>{{ negocio.calle }}</h3>
           <p>{{ negocio.ciudad }}</p>
           <div class="acciones">
-            <a class="boton vino" [href]="mapa" target="_blank" rel="noopener">Abrir en Google Maps</a>
+            <a class="boton" [href]="mapa" target="_blank" rel="noopener">Abrir en Google Maps</a>
             @if (negocio.telefono) { <a class="boton linea" [href]="'tel:+52' + negocio.telefono">Llamar al {{ telefono }}</a> }
             <button class="boton linea" type="button" (click)="copiador.copiar(direccion, 'Dirección copiada')">{{ copiador.aviso() || 'Copiar dirección' }}</button>
           </div>
@@ -53,18 +53,17 @@ import { Copiador } from '../servicios/memoria';
   styles: `
     .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 88px); }
     .estado { margin-top: 18px; font-weight: 650; font-size: 18px; }
-    .luz { color: var(--vino); }
+    .luz.si { background: #6fd98a; border-color: #6fd98a; }
     table { width: 100%; margin-top: 20px; border-collapse: collapse; }
-    th, td { padding: 13px 14px; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 500; }
+    th, td { padding: 13px 14px; border-bottom: 1px solid var(--linea-clara); text-align: left; font-weight: 500; }
     td { text-align: right; font-variant-numeric: tabular-nums; }
     th span { font-weight: 500; }
-    .hoy th, .hoy td { background: var(--vino); color: #fff; font-weight: 700; }
+    .hoy th, .hoy td { background: var(--naranja); color: var(--tinta); font-weight: 700; }
     svg { display: block; width: 100%; height: auto; border-radius: 8px; }
     .mapa { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 16 / 10; }
     iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .lugar h3 { margin-top: 22px; font-size: 24px; }
     .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-    .acciones .linea { color: var(--vino); }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 480px) { th, td { padding-inline: 8px; font-size: 16px; } }
   `,

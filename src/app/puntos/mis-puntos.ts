@@ -94,11 +94,12 @@ import { Wallet } from './wallet';
     .regla { padding-block: 12px; border-top: 1px solid rgb(255 255 255 / .3); }
     .regla b { display: inline-block; min-width: 118px; color: #ffb35e; }
     .hoja { display: grid; gap: 18px; }
-    .abajo { padding-block: 56px 72px; }
-    .movimientos { margin-bottom: 32px; border-top: 3px solid var(--vino); }
-    .movimientos li { display: flex; justify-content: space-between; gap: 16px; padding-block: 14px; border-bottom: 1px solid var(--linea); }
-    small { display: block; font-size: 15px; color: var(--texto); }
-    .movimientos strong { font: 800 22px var(--titulos); color: var(--vino); }
+    .abajo { padding-block: 56px 72px; background: var(--vino); color: #fff; border-top: 1px solid var(--linea-clara); }
+    .abajo h2 { color: var(--naranja); }
+    .movimientos { margin-bottom: 32px; border-top: 3px solid var(--naranja); }
+    .movimientos li { display: flex; justify-content: space-between; gap: 16px; padding-block: 14px; border-bottom: 1px solid var(--linea-clara); }
+    small { display: block; font-size: 15px; }
+    .movimientos strong { font: 800 22px var(--titulos); color: var(--naranja); }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
   `,
 })

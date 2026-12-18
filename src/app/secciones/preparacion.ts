@@ -18,7 +18,7 @@ import { Component } from '@angular/core';
   styles: `
     ol { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
     img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
-    h3 { margin-top: 20px; font-size: 24px; color: var(--vino); }
+    h3 { margin-top: 20px; font-size: 24px; color: #ffb35e; }
     li p { margin-top: 8px; }
     @media (max-width: 760px) {
       ol { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px; }

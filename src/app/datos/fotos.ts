@@ -1,7 +1,7 @@
 /**
  * Las fotos de los platillos son PROVISIONALES, de Wikimedia Commons, no son del negocio.
  * Para cambiarlas, guarda las reales en public/img, escribe su nombre en `foto` (menu.ts)
- * y vacía CREDITOS: el aviso del menú desaparece solo.
+ * y vacía CREDITOS: los créditos del pie desaparecen solos.
  */
 export interface Credito { titulo: string; autor: string; licencia: string; licenciaUrl: string; url: string; }
 

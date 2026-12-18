@@ -23,7 +23,7 @@ import { PedidoService } from '../servicios/pedido.service';
     </div>
   `,
   styles: `
-    :host { position: sticky; top: 0; z-index: 20; display: block; background: #9c0049; color: #fff; }
+    :host { position: sticky; top: 0; z-index: 20; display: block; background: var(--vino); color: #fff; border-bottom: 1px solid var(--linea-clara); }
     .barra { display: flex; align-items: center; gap: 24px; min-height: 72px; }
     .logo { display: block; line-height: 0; }
     .logo img { height: 60px; width: auto; }
@@ -38,7 +38,7 @@ import { PedidoService } from '../servicios/pedido.service';
       .logo { margin-right: auto; }
       .logo img { height: 52px; }
       .hamburguesa { display: grid; }
-      nav { display: none; position: absolute; inset: 100% 0 auto; margin: 0; padding: 8px 20px 20px; flex-direction: column; gap: 0; background: #9c0049; box-shadow: 0 16px 24px rgb(61 0 32 / .35); }
+      nav { display: none; position: absolute; inset: 100% 0 auto; margin: 0; padding: 8px 20px 20px; flex-direction: column; gap: 0; background: var(--vino); box-shadow: 0 16px 24px rgb(61 0 32 / .35); }
       nav.abierta { display: flex; }
       nav a { padding: 14px 0; font-size: 19px; border-bottom: 1px solid rgb(255 255 255 / .2); }
     }

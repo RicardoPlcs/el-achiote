@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
   --vino: #7b003e;
-  --magenta: #9c0049;
   --tinta: #3d0020;
   --naranja: #fc931e;
   --masa: #f6d9b8;
   --texto: #54303f;
   --linea: #e6cdd8;
+  --linea-clara: rgb(255 255 255 / .25);
   --titulos: 'Red Hat Display Variable', system-ui, sans-serif;
   --cuerpo: 'Red Hat Text Variable', system-ui, sans-serif;
 }
@@ -23,8 +23,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--naranja); outline-offset: 3px; }
 .ancho { width: min(1240px, 100% - 40px); margin-inline: auto; }
-.seccion { padding-block: clamp(64px, 8vw, 112px); }
-.separada { border-top: 1px solid var(--linea); }
+.seccion { background: var(--vino); color: #fff; padding-block: clamp(64px, 8vw, 112px); }
+.seccion h2 { color: var(--naranja); }
+.separada { border-top: 1px solid var(--linea-clara); }
 .guia { max-width: 58ch; font-size: 18px; margin-top: 16px; }
 .boton {
   display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 24px;
@@ -38,7 +39,7 @@ button { cursor: pointer; }
 .boton.linea:hover { background: rgb(252 147 30 / .18); }
 .boton:disabled { opacity: .55; cursor: not-allowed; }
 .enlace { min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--vino); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
-.demo { padding: 14px 18px; border-radius: 6px; background: var(--masa); font-size: 16px; }
+.demo { color: var(--tinta); padding: 14px 18px; border-radius: 6px; background: var(--masa); font-size: 16px; }
 .campo { display: grid; gap: 6px; align-content: start; }
 .campo label { font-weight: 650; font-size: 15px; }
 .campo input, .campo select, .campo textarea {

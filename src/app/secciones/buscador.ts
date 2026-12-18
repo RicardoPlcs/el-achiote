@@ -1,4 +1,4 @@
-import { Component, computed, inject, model, output, signal } from '@angular/core';
+import { Component, computed, inject, model, signal } from '@angular/core';
 import { MenuService } from '../servicios/menu.service';
 
 interface Sugerencia {
@@ -32,7 +32,7 @@ const MAXIMO = 6;
   `,
   styles: `
     :host { position: relative; display: block; }
-    ul { position: absolute; z-index: 10; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 0; list-style: none; background: #fff; border: 1.5px solid #a77a8d; border-radius: 6px; overflow: hidden; }
+    ul { position: absolute; z-index: 10; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 0; list-style: none; background: #fff; color: var(--tinta); border: 1.5px solid #a77a8d; border-radius: 6px; overflow: hidden; }
     li { display: block; min-height: 44px; padding: 10px 12px; font-size: 16px; line-height: 1.4; cursor: pointer; }
     li + li { border-top: 1px solid var(--linea); }
     li:hover, .marcada { background: var(--masa); }
@@ -42,7 +42,6 @@ const MAXIMO = 6;
 })
 export class Buscador {
   readonly texto = model('');
-  readonly elegido = output<string>();
   private readonly menu = inject(MenuService);
   protected readonly abierto = signal(false);
   protected readonly marcada = signal(-1);
@@ -77,7 +76,6 @@ export class Buscador {
     this.texto.set(valor);
     this.marcada.set(-1);
     this.abierto.set(false);
-    this.elegido.emit(valor);
   }
 
   protected tecla(e: KeyboardEvent): void {

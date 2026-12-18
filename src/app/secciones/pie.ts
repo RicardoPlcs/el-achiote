@@ -31,7 +31,7 @@ import { NEGOCIO, telefonoLegible } from '../datos/negocio';
     </footer>
   `,
   styles: `
-    footer { background: #9c0049; color: #fff; padding-block: 48px 28px; }
+    footer { background: var(--vino); color: #fff; border-top: 1px solid var(--linea-clara); padding-block: 48px 28px; }
     .ancho { display: grid; grid-template-columns: 1.1fr 1.5fr 1fr 1.2fr; gap: 28px 40px; align-items: start; }
     img { width: 190px; max-width: 100%; height: auto; }
     address { font-style: normal; }

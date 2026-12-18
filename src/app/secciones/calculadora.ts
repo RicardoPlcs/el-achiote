@@ -35,17 +35,17 @@ import { PedidoService } from '../servicios/pedido.service';
     .rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
     .personas { margin-top: 36px; }
     .personas label { font-size: 18px; }
-    output { font: 800 30px var(--titulos); color: var(--vino); margin-left: 6px; }
-    input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--vino); }
+    output { font: 800 30px var(--titulos); color: var(--naranja); margin-left: 6px; }
+    input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--naranja); }
     fieldset { border: 0; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     legend { font-weight: 650; font-size: 18px; margin-bottom: 10px; padding: 0; }
     fieldset label { position: relative; cursor: pointer; }
     fieldset input { position: absolute; opacity: 0; inset: 0; }
-    fieldset span { display: block; height: 100%; padding: 12px 14px; border: 2px solid var(--vino); border-radius: 8px; font-weight: 700; line-height: 1.3; }
+    fieldset span { display: block; height: 100%; padding: 12px 14px; border: 2px solid #fff; border-radius: 8px; font-weight: 700; line-height: 1.3; }
     fieldset small { display: block; font-weight: 500; font-size: 14px; }
-    fieldset input:checked + span { background: var(--vino); color: #fff; }
-    fieldset input:focus-visible + span { outline: 3px solid var(--naranja); outline-offset: 3px; }
-    .resultado { background: var(--vino); color: #fff; padding: clamp(28px, 4vw, 48px); border-radius: 8px; }
+    fieldset input:checked + span { background: var(--naranja); border-color: var(--naranja); color: var(--tinta); }
+    fieldset input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
+    .resultado { border: 2px solid var(--naranja); padding: clamp(28px, 4vw, 48px); border-radius: 8px; }
     .kilos { font: 850 clamp(52px, 7.5vw, 92px)/1 var(--titulos); letter-spacing: -.03em; color: var(--naranja); margin-bottom: 14px; }
     .costo { margin-block: 20px; font: 800 30px var(--titulos); }
     .costo small { font: 500 15px var(--cuerpo); }

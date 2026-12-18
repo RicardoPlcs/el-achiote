@@ -51,7 +51,7 @@ export class Wallet {
     const c = lienzo.getContext('2d')!;
     c.fillStyle = '#fff';
     c.fillRect(0, 0, 720, 900);
-    c.fillStyle = '#9c0049';
+    c.fillStyle = '#7b003e';
     c.fillRect(0, 0, 720, 130);
     c.textAlign = 'center';
     c.fillStyle = '#fff';

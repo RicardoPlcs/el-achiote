@@ -55,7 +55,7 @@ type Campo = keyof typeof REGLAS;
   styles: `
     .rejilla { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 88px); }
     .correo { margin-top: 24px; font: 750 clamp(19px, 2.2vw, 25px) var(--titulos); overflow-wrap: anywhere; }
-    .hoja { border: 2px solid var(--vino); padding: clamp(22px, 3.4vw, 40px); border-radius: 8px; }
+    .hoja { background: #fff; color: var(--tinta); padding: clamp(22px, 3.4vw, 40px); border-radius: 8px; }
     form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .todo { grid-column: 1 / -1; }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }

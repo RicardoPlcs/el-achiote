@@ -35,7 +35,7 @@ import { Visitanos } from './secciones/visitanos';
     <app-pie/>
     @defer (when pedido.panelAbierto(); prefetch on idle) { <app-panel-pedido/> }
   `,
-  styles: `.cargando { padding-block: 80px; min-height: 60vh; } .espacio { min-height: 680px; }`,
+  styles: `.cargando { padding-block: 80px; min-height: 60vh; } .espacio { min-height: 680px; background: var(--vino); }`,
 })
 export class App {
   protected readonly pedido = inject(PedidoService);
