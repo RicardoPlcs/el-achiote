@@ -11,7 +11,7 @@ import { Buscador, simple } from './buscador';
   template: `
     <section id="menu" class="seccion">
       <div class="ancho">
-        <div class="cuaderno" #cuaderno [class.atras]="atras()">
+        <div class="carta" #carta [class.atras]="atras()">
           <div class="cabeza"><ng-container [ngTemplateOutlet]="cabeza" [ngTemplateOutletContext]="{ $implicit: true }"/></div>
           @for (h of [hoja()]; track h.seccion) {
             <div class="hoja" animate.enter="entra" animate.leave="sale">
@@ -52,9 +52,9 @@ import { Buscador, simple } from './buscador';
           }
         </div>
         <div class="flechas">
-          <button class="boton linea" type="button" [disabled]="numero() === 0" (click)="mover(-1, cuaderno)">Anterior</button>
+          <button class="boton linea" type="button" [disabled]="numero() === 0" (click)="mover(-1, carta)">Anterior</button>
           <span aria-live="polite">{{ numero() + 1 }} de {{ secciones.length }}</span>
-          <button class="boton" type="button" [disabled]="numero() === secciones.length - 1" (click)="mover(1, cuaderno)">Siguiente</button>
+          <button class="boton" type="button" [disabled]="numero() === secciones.length - 1" (click)="mover(1, carta)">Siguiente</button>
         </div>
       </div>
     </section>
@@ -87,14 +87,11 @@ import { Buscador, simple } from './buscador';
     .categorias button:hover { background: var(--masa); }
     .categorias button[aria-pressed=true] { background: var(--vino); color: #fff; }
 
-    /* Cuaderno: las sombras de abajo son las demás hojas y ::after es la espiral, siempre encima. */
-    .cuaderno { position: relative; margin: 0 10px 26px 22px; background: #fff; color: var(--tinta); perspective: 2600px; scroll-margin-top: 96px;
-      box-shadow: 4px 4px 0 -1px #f3e4ea, 5px 5px 0 #b98fa2, 9px 9px 0 -1px #f3e4ea, 10px 10px 0 #b98fa2; }
-    .cuaderno::after { content: ''; position: absolute; z-index: 4; inset: 14px auto 14px -24px; width: 52px; pointer-events: none;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='38'%3E%3Ccircle cx='42' cy='21' r='5.5' fill='%237b003e'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M42 20C38 4 8 4 6 17c-1 9 12 11 20 8' stroke='%233d0020' stroke-width='6'/%3E%3Cpath d='M42 20C38 4 8 4 6 17c-1 9 12 11 20 8' stroke='%23e9dfe3' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 52px 38px round; }
-    .hoja { position: relative; min-height: 600px; background: #fff; transform-origin: left; text-align: center; }
-    .contenido, .cuaderno > .cabeza { padding: 36px clamp(20px, 4vw, 56px) 40px clamp(44px, 6vw, 84px); }
-    .cuaderno > .cabeza { position: absolute; z-index: 1; inset: 0 0 auto; text-align: center; }
+    .carta { position: relative; margin-bottom: 20px; background: #fff; color: var(--tinta); perspective: 2600px; scroll-margin-top: 96px; }
+    .hoja { position: relative; min-height: 600px; background: #fff; transform-origin: left; text-align: center; outline: 3px solid var(--vino); outline-offset: -15px; }
+    .hoja::before { content: ''; position: absolute; inset: 20px; border: 1.5px solid var(--naranja); pointer-events: none; }
+    .contenido, .carta > .cabeza { padding: clamp(52px, 6vw, 72px) clamp(36px, 6vw, 84px); }
+    .carta > .cabeza { position: absolute; z-index: 1; inset: 0 0 auto; text-align: center; }
     /* La copia aparta el espacio de la cabeza fija y solo se ve mientras la hoja gira. */
     .copia { margin-bottom: 28px; visibility: hidden; }
     .sale .copia, .atras .entra .copia { visibility: visible; }
@@ -114,7 +111,7 @@ import { Buscador, simple } from './buscador';
     @keyframes quieta { to { opacity: 1; } }
     @keyframes fundir { to { opacity: 0; } }
     /* Con movimiento reducido no hay giro: la hoja anterior solo se desvanece. */
-    @media (prefers-reduced-motion: reduce) { .cuaderno .sale { animation: fundir .35s forwards !important; z-index: 2; } }
+    @media (prefers-reduced-motion: reduce) { .carta .sale { animation: fundir .35s forwards !important; z-index: 2; } }
 
     .columnas { columns: 2; column-gap: 72px; column-rule: 1px solid var(--linea); }
     .una { columns: 1; max-width: 640px; margin-inline: auto; }
@@ -134,9 +131,9 @@ import { Buscador, simple } from './buscador';
     .flechas { justify-content: space-between; }
     @media (max-width: 1000px) { .columnas { columns: 1; } }
     @media (max-width: 600px) {
-      .cuaderno { margin-inline: 12px 4px; }
-      .cuaderno::after { left: -20px; scale: .8 1; transform-origin: left; }
-      .contenido, .cuaderno > .cabeza { padding: 24px 14px 28px 32px; }
+      .hoja { outline-width: 2px; outline-offset: -9px; }
+      .hoja::before { inset: 12px; }
+      .contenido, .carta > .cabeza { padding: 36px 24px; }
       .categorias button { padding-inline: 12px; }
       .buscar { flex: 1 1 100%; }
       li { grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: start; }
@@ -176,8 +173,8 @@ export class Menu {
     this.categoria.set(seccion);
   }
 
-  protected mover(paso: number, cuaderno: HTMLElement): void {
+  protected mover(paso: number, carta: HTMLElement): void {
     this.pasar(this.secciones[this.numero() + paso]);
-    cuaderno.scrollIntoView({ block: 'start' });
+    carta.scrollIntoView({ block: 'start' });
   }
 }
