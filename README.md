@@ -1,5 +1,7 @@
 # El Achiote
 
+**Ver la página:** https://ricardoplcs.github.io/el-achiote/
+
 Sitio web de El Achiote, hecho con Angular 22 y TypeScript. No usa base de datos.
 
 ## Abrirlo en tu computadora
@@ -44,7 +46,7 @@ La cámara solo funciona en `localhost` o con `https`.
 
 ## Publicación en GitHub Pages
 
-Cuando el repositorio sea público y en Settings > Pages se elija la fuente GitHub Actions, cada cambio en la rama `main` se publicará solo en https://ricardoplcs.github.io/el-achiote/ con `.github/workflows/publicar.yml`.
+Cada cambio en la rama `main` se publica solo en https://ricardoplcs.github.io/el-achiote/ con `.github/workflows/publicar.yml`.
 
 ## Organización
 
