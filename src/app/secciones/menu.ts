@@ -43,7 +43,7 @@ import { Buscador, simple } from './buscador';
                   } @empty {
                     <div class="vacio">
                       <p>No hay platillos que coincidan con “{{ busqueda() }}”.</p>
-                      <button class="boton vino" type="button" (click)="limpiar()">Ver todo el menú</button>
+                      <button class="boton vino" type="button" (click)="buscar('')">Volver al menú</button>
                     </div>
                   }
                 </div>
@@ -66,11 +66,11 @@ import { Buscador, simple } from './buscador';
       <div class="filtros">
         <div class="categorias" role="group" aria-label="Secciones de la carta">
           @for (c of secciones; track c) {
-            <button type="button" [attr.aria-pressed]="categoria() === c" (click)="pasar(c)">{{ c ?? 'Todo' }}</button>
+            <button type="button" [attr.aria-pressed]="hoja().seccion === c" (click)="pasar(c)">{{ c }}</button>
           }
         </div>
         @if (fija) {
-          <app-buscador class="buscar" [texto]="busqueda()" (textoChange)="busqueda.set($event); pasar(null)"/>
+          <app-buscador class="buscar" [texto]="busqueda()" (textoChange)="buscar($event)"/>
         } @else {
           <div class="campo buscar"><input type="search" placeholder="Buscar en el menú" [value]="busqueda()"></div>
         }
@@ -145,31 +145,31 @@ import { Buscador, simple } from './buscador';
 export class Menu {
   private readonly menu = inject(MenuService);
   protected readonly pedido = inject(PedidoService);
-  /** Una hoja por sección; null es la hoja con todo. */
-  protected readonly secciones: readonly (Categoria | null)[] = [null, ...CATEGORIAS];
-  protected readonly categoria = signal<Categoria | null>(null);
+  protected readonly secciones = CATEGORIAS;
+  protected readonly categoria = signal<Categoria>(CATEGORIAS[0]);
   protected readonly numero = computed(() => this.secciones.indexOf(this.categoria()));
   protected readonly atras = signal(false);
   protected readonly busqueda = signal('');
 
+  /** Una hoja por sección. Al buscar se usa una hoja aparte, sin sección, con lo que coincida de todo el menú. */
   protected readonly hoja = computed(() => {
     const texto = simple(this.busqueda().trim());
-    const visibles = this.menu.platillos().filter(
-      (p) => (!this.categoria() || p.categoria === this.categoria()) && simple(`${p.nombre} ${p.descripcion}`).includes(texto),
-    );
+    const seccion = texto ? null : this.categoria();
+    const visibles = this.menu.platillos().filter((p) => (seccion ? p.categoria === seccion : simple(`${p.nombre} ${p.descripcion}`).includes(texto)));
     const grupos = CATEGORIAS
       .map((categoria) => ({ categoria, platillos: visibles.filter((p) => p.categoria === categoria) }))
       .filter((g) => g.platillos.length);
-    return { seccion: this.categoria(), grupos };
+    return { seccion, grupos };
   });
 
-  protected limpiar(): void {
-    this.busqueda.set('');
-    this.pasar(null);
+  protected buscar(texto: string): void {
+    this.atras.set(!texto.trim());
+    this.busqueda.set(texto);
   }
 
-  protected pasar(seccion: Categoria | null): void {
-    this.atras.set(this.secciones.indexOf(seccion) < this.numero());
+  protected pasar(seccion: Categoria): void {
+    this.atras.set(!!this.busqueda().trim() || this.secciones.indexOf(seccion) < this.numero());
+    this.busqueda.set('');
     this.categoria.set(seccion);
   }
 
