@@ -7,7 +7,7 @@ import { Copiador } from '../servicios/memoria';
 @Component({
   selector: 'app-visitanos',
   template: `
-    <section id="visitanos" class="seccion">
+    <section id="visitanos" class="seccion separada">
       <div class="ancho rejilla">
         <div>
           <h2>Visítanos</h2>

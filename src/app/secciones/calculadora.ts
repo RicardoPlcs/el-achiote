@@ -7,7 +7,7 @@ import { PedidoService } from '../servicios/pedido.service';
   selector: 'app-calculadora',
   imports: [CurrencyPipe],
   template: `
-    <section id="calculadora" class="seccion">
+    <section id="calculadora" class="seccion separada">
       <div class="ancho rejilla">
         <div>
           <h2>¿Cuánta cochinita necesitas para tu reunión?</h2>
@@ -32,7 +32,6 @@ import { PedidoService } from '../servicios/pedido.service';
     </section>
   `,
   styles: `
-    section { background: var(--masa); }
     .rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
     .personas { margin-top: 36px; }
     .personas label { font-size: 18px; }
