@@ -7,6 +7,8 @@ export interface Recompensa {
 /** REGLAS DE EJEMPLO: el negocio decide cuánto vale cada punto y qué regala. */
 export const PESOS_POR_PUNTO = 10;
 
+export const puntosPor = (monto: number): number => Math.floor(monto / PESOS_POR_PUNTO);
+
 export const RECOMPENSAS: readonly Recompensa[] = [
   { id: 'taco', nombre: 'Un taco de cochinita', puntos: 100 },
   { id: 'torta', nombre: 'Una torta de cochinita', puntos: 240 },

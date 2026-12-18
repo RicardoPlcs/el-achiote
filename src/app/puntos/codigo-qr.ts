@@ -5,43 +5,69 @@ import qrcode from 'qrcode-generator';
   selector: 'app-codigo-qr',
   template: `
     <div class="marco"><div class="hoja">
-    <svg [attr.viewBox]="'0 0 ' + qr().lado + ' ' + qr().lado" role="img" [attr.aria-label]="'Código QR ' + texto()" shape-rendering="crispEdges">
-      <path [attr.d]="qr().trazo"/>
-    </svg>
+      <svg [attr.viewBox]="'0 0 ' + qr().lado + ' ' + qr().lado" role="img" [attr.aria-label]="'Código QR ' + texto()" shape-rendering="crispEdges">
+        <linearGradient id="tonos-qr" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/>
+        </linearGradient>
+        <path [attr.d]="qr().trazo" fill="url(#tonos-qr)"/>
+      </svg>
     </div></div>
   `,
   styles: `
     :host, svg { display: block; width: 100%; }
-    .marco { position: relative; padding: 9px; border-radius: 20px; overflow: hidden; isolation: isolate; box-shadow: 0 6px 26px rgb(156 0 73 / .3); }
+    .marco { position: relative; padding: 10px; border-radius: 20px; overflow: hidden; isolation: isolate; box-shadow: 0 6px 26px rgb(156 0 73 / .3); }
     .marco::before {
       content: ''; position: absolute; z-index: -1; inset: -50%;
-      background: conic-gradient(#9c0049, #fc931e, #ffd75e, #2fae66, #1c8fd6, #7b3fe4, #e0218a, #9c0049);
-      animation: girar 7s linear infinite;
+      background: conic-gradient(#e0005f, #ff8a00, #ffd400, #16b364, #0a8fe8, #7b3fe4, #e0005f);
+      animation: girar 4s linear infinite;
     }
-    .hoja { position: relative; overflow: hidden; border-radius: 13px; background: #fff; }
+    .hoja { position: relative; overflow: hidden; border-radius: 12px; background: #fff; }
     /* Destello que cruza el código. Es tenue para que el lector siga distinguiendo los cuadros. */
     .hoja::after {
       content: ''; position: absolute; inset: -20% -60%;
       background: linear-gradient(115deg, transparent 42%, rgb(255 215 94 / .3) 46%, rgb(255 255 255 / .5) 50%, rgb(90 190 255 / .3) 54%, transparent 58%);
-      animation: destello 3.2s ease-in-out infinite;
+      animation: destello 2.6s ease-in-out infinite;
     }
-    /* Todos los tonos son oscuros: el contraste con el blanco es lo que hace legible el QR. */
-    path { fill: #7b003e; animation: tonos 14s linear infinite; }
+    /* Los colores recorren el código en diagonal. Todos contrastan con el blanco para que se pueda leer.
+       Llevan !important porque styles.css apaga las animaciones si el equipo pide menos movimiento:
+       ahí se quitan el giro y el destello, y queda solo el cambio de color. */
+    stop { stop-color: #c2004f; animation: tonos 6s linear infinite !important; }
+    stop:nth-child(2) { animation-delay: -1.5s !important; }
+    stop:nth-child(3) { animation-delay: -3s !important; }
+    stop:nth-child(4) { animation-delay: -4.5s !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .marco::before { animation: matiz 6s linear infinite !important; }
+      .hoja::after { display: none; }
+    }
     @keyframes girar { to { transform: rotate(1turn); } }
-    @keyframes destello { from { transform: translateX(-55%); } 70%, to { transform: translateX(55%); } }
-    @keyframes tonos { 0%, to { fill: #7b003e; } 20% { fill: #8a3200; } 40% { fill: #0d5a37; } 60% { fill: #0a4a86; } 80% { fill: #50209c; } }
+    @keyframes matiz { to { filter: hue-rotate(1turn); } }
+    @keyframes destello { from { transform: translateX(-55%); } 75%, to { transform: translateX(55%); } }
+    @keyframes tonos {
+      0%, to { stop-color: #c2004f; }
+      20% { stop-color: #b84300; }
+      40% { stop-color: #007a4d; }
+      60% { stop-color: #0062c4; }
+      80% { stop-color: #7a1fc0; }
+    }
   `,
 })
 export class CodigoQr {
   readonly texto = input.required<string>();
 
+  /** Cada franja seguida de cuadros oscuros se dibuja como un solo rectángulo. */
   protected readonly qr = computed(() => {
     const q = qrcode(0, 'M');
     q.addData(this.texto());
     q.make();
     const n = q.getModuleCount();
     let trazo = '';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) trazo += `M${x + 4} ${y + 4}h1v1h-1z`;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const desde = x;
+        while (x < n && q.isDark(y, x)) x++;
+        if (x > desde) trazo += `M${desde + 4} ${y + 4}h${x - desde}v1H${desde + 4}z`;
+      }
+    }
     return { trazo, lado: n + 8 };
   });
 }

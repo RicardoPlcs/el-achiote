@@ -1,11 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { PRECIOS_DE_EJEMPLO } from '../datos/menu';
+import { Almacen, Tarea } from '../servicios/almacen';
 import { ClubService } from '../servicios/club.service';
 import { HorarioService } from '../servicios/horario.service';
 import { guardar, leer } from '../servicios/memoria';
 import { PedidoService } from '../servicios/pedido.service';
-import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service';
 import { MensajeListo } from './mensaje-listo';
 
 const CLAVE = 'achiote.datos-pedido';
@@ -30,7 +30,8 @@ const CLAVE = 'achiote.datos-pedido';
           <button class="boton vino" type="button" (click)="irAlMenu()">Ver el menú</button>
         } @else if (mensaje()) {
           <app-mensaje-listo asunto="Pedido para recoger" [texto]="mensaje()" (volver)="mensaje.set('')"/>
-          <button class="texto" type="button" (click)="nuevo()">Ya lo envié</button>
+          @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
+          <button class="texto" type="button" [disabled]="tarea.ocupada()" (click)="nuevo()">Ya lo envié</button>
         } @else {
           <ul>
             @for (r of pedido.renglones(); track r.platillo.id) {
@@ -104,7 +105,7 @@ export class PanelPedido {
   protected readonly pedido = inject(PedidoService);
   protected readonly horario = inject(HorarioService);
   protected readonly club = inject(ClubService);
-  private readonly recibidos = inject(PedidosRecibidosService);
+  private readonly almacen = inject(Almacen);
   protected readonly enviado = signal('');
   protected readonly ejemplo = PRECIOS_DE_EJEMPLO;
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
@@ -117,6 +118,7 @@ export class PanelPedido {
   private readonly recoge = signal('');
   protected readonly intento = signal(false);
   protected readonly mensaje = signal('');
+  protected readonly tarea = new Tarea();
 
   /** Si el día u hora elegidos dejan de estar disponibles, se usa el primero que sí lo esté. */
   protected readonly diaElegido = computed(() => {
@@ -156,15 +158,16 @@ export class PanelPedido {
     document.getElementById('menu')?.scrollIntoView();
   }
 
-  protected nuevo(): void {
-    const folio = this.recibidos.registrar({
+  protected async nuevo(): Promise<void> {
+    let folio = '';
+    const bien = await this.tarea.hacer(async () => (folio = await this.almacen.crearPedido({
       nombre: this.nombre().trim(),
       nota: this.nota().trim(),
       recoge: this.recoge(),
-      total: this.pedido.total(),
-      productos: this.pedido.renglones().map((r) => ({ nombre: r.platillo.nombre, cantidad: r.cantidad })),
-      codigo: this.club.miCodigo(),
-    });
+      productos: this.pedido.renglones().map((r) => ({ id: r.platillo.id, cantidad: r.cantidad })),
+      codigo: this.almacen.miCodigo(),
+    })));
+    if (!bien) return;
     this.pedido.vaciar();
     this.mensaje.set('');
     this.nota.set('');
@@ -183,7 +186,7 @@ export class PanelPedido {
     const nota = this.nota().trim() ? `\nIndicaciones: ${this.nota().trim()}` : '';
     this.mensaje.set(
       `Hola, quiero hacer este pedido para recoger:\n\n${lista}\n\nTotal: $${this.pedido.total().toLocaleString('es-MX')}\n` +
-      `A nombre de: ${this.nombre().trim()}\nRecojo: ${this.recoge()}${this.club.miCodigo() ? `\nTarjeta de puntos: ${this.club.miCodigo()}` : ''}${nota}`,
+      `A nombre de: ${this.nombre().trim()}\nRecojo: ${this.recoge()}${this.almacen.miCodigo() ? `\nTarjeta de puntos: ${this.almacen.miCodigo()}` : ''}${nota}`,
     );
     this.intento.set(false);
   }

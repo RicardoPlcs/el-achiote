@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, output, signal, viewChild } from '@angular/core';
 import jsQR from 'jsqr';
-import { normalizarCodigo } from '../servicios/club.service';
+import { normalizarCodigo } from '../servicios/pase';
 import { leerPase } from '../servicios/pase';
 
 /** Lee una tarjeta con la cámara, desde una foto o escribiendo el código. */

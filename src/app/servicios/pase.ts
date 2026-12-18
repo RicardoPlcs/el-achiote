@@ -9,6 +9,15 @@ export interface Pase {
 
 const FORMATO = /^(ACH-[A-Z2-9]{4}-[A-Z2-9]{4})\.([0-9a-z]{1,10})\.([0-9a-f]{16})$/;
 
+const CODIGO = /^ACH-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+
+/** Acepta el código como venga: minúsculas, sin guiones o con espacios. */
+export function normalizarCodigo(texto: string): string | null {
+  const t = texto.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^ACH/, '');
+  const codigo = `ACH-${t.slice(0, 4)}-${t.slice(4)}`;
+  return CODIGO.test(codigo) ? codigo : null;
+}
+
 export const periodoActual = (): number => Math.floor(Date.now() / (SEGUNDOS_POR_QR * 1000));
 
 export function leerPase(texto: string): Pase | null {

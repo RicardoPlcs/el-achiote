@@ -1,12 +1,14 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service';
+import { Estado } from '../datos/modelos';
+import { Almacen, Tarea } from '../servicios/almacen';
 
 @Component({
   selector: 'app-panel-pedidos',
   imports: [CurrencyPipe],
   template: `
     <h2>Pedidos por entregar</h2>
+    @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
     <ul>
       @for (p of pendientes(); track p.folio) {
         <li>
@@ -19,11 +21,11 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
           <div class="lado">
             <strong>{{ p.total | currency: 'MXN' : '$' : '1.0-2' }}</strong>
             @if (p.estado === 'Nuevo') {
-              <button class="boton" type="button" (click)="s.cambiar(p.folio, 'Listo')">Marcar listo</button>
+              <button class="boton" type="button" [disabled]="tarea.ocupada()" (click)="cambiar(p.folio, 'Listo')">Marcar listo</button>
             } @else {
-              <button class="boton vino" type="button" (click)="s.cambiar(p.folio, 'Entregado')">Marcar entregado</button>
+              <button class="boton vino" type="button" [disabled]="tarea.ocupada()" (click)="cambiar(p.folio, 'Entregado')">Marcar entregado</button>
             }
-            <button class="enlace" type="button" (click)="s.cambiar(p.folio, 'Cancelado')">Cancelar pedido</button>
+            <button class="enlace" type="button" [disabled]="tarea.ocupada()" (click)="cambiar(p.folio, 'Cancelado')">Cancelar pedido</button>
           </div>
         </li>
       } @empty { <li>No hay pedidos pendientes. Cuando un cliente confirme uno, aparecerá aquí.</li> }
@@ -51,7 +53,12 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
   `,
 })
 export class PanelPedidos {
-  protected readonly s = inject(PedidosRecibidosService);
-  protected readonly pendientes = computed(() => this.s.pedidos().filter((p) => p.estado === 'Nuevo' || p.estado === 'Listo'));
-  protected readonly cerrados = computed(() => this.s.pedidos().filter((p) => p.estado === 'Entregado' || p.estado === 'Cancelado'));
+  private readonly almacen = inject(Almacen);
+  protected readonly tarea = new Tarea();
+  protected readonly pendientes = computed(() => this.almacen.pedidos().filter((p) => p.estado === 'Nuevo' || p.estado === 'Listo'));
+  protected readonly cerrados = computed(() => this.almacen.pedidos().filter((p) => p.estado === 'Entregado' || p.estado === 'Cancelado'));
+
+  protected cambiar(folio: string, estado: Estado): void {
+    this.tarea.hacer(() => this.almacen.cambiarPedido(folio, estado));
+  }
 }

@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { Almacen, Tarea } from '../servicios/almacen';
 import { ClubService } from '../servicios/club.service';
-import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service';
 
 @Component({
   selector: 'app-panel-clientes',
@@ -21,6 +21,7 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
     <h3>Datos de prueba</h3>
     @if (confirmar()) {
       <p>Se borran las tarjetas, los puntos y los pedidos de este navegador. No se puede deshacer.</p>
+      @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
       <div class="acciones">
         <button class="boton vino" type="button" (click)="borrar()">Borrar todo</button>
         <button class="boton linea" type="button" (click)="confirmar.set(false)">Conservar</button>
@@ -41,12 +42,13 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
 })
 export class PanelClientes {
   private readonly club = inject(ClubService);
-  private readonly pedidos = inject(PedidosRecibidosService);
+  private readonly almacen = inject(Almacen);
+  protected readonly tarea = new Tarea();
   protected readonly texto = signal('');
   protected readonly confirmar = signal(false);
   protected readonly lista = computed(() => {
     const t = this.texto().trim().toLowerCase();
-    return this.club.clientes()
+    return this.almacen.clientes()
       .filter((c) => `${c.nombre} ${c.telefono} ${c.codigo}`.toLowerCase().includes(t))
       .map((c) => {
         const compras = this.club.historial(c.codigo).filter((m) => m.monto > 0);
@@ -54,9 +56,7 @@ export class PanelClientes {
       });
   });
 
-  protected borrar(): void {
-    this.club.borrarTodo();
-    this.pedidos.pedidos.set([]);
-    this.confirmar.set(false);
+  protected async borrar(): Promise<void> {
+    if (await this.tarea.hacer(() => this.almacen.borrarTodo())) this.confirmar.set(false);
   }
 }

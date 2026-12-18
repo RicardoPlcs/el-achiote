@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { PESOS_POR_PUNTO, RECOMPENSAS } from '../datos/puntos';
+import { Almacen, Tarea } from '../servicios/almacen';
 import { ClubService } from '../servicios/club.service';
 import { crearPase, periodoActual } from '../servicios/pase';
 import { CodigoQr } from './codigo-qr';
@@ -17,7 +18,7 @@ import { Wallet } from './wallet';
             @if (pase()) { <app-codigo-qr [texto]="pase()"/> }
             <p class="codigo">{{ t.codigo }}</p>
             <p>Muéstralo al pagar. Una captura guardada no sirve para canjear.</p>
-            <app-wallet [codigo]="t.codigo"/>
+            @if (conGoogleWallet) { <app-wallet [codigo]="t.codigo"/> }
           </div>
           <div>
             <h1>Hola, {{ t.nombre }}</h1>
@@ -51,8 +52,8 @@ import { Wallet } from './wallet';
               <label for="t-tel">Teléfono (opcional)</label>
               <input #tel id="t-tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 dígitos">
             </div>
-            @if (error()) { <p id="t-error" class="error" role="alert">{{ error() }}</p> }
-            <button class="boton vino" type="submit">Crear mi tarjeta</button>
+            @if (tarea.error()) { <p id="t-error" class="error" role="alert">{{ tarea.error() }}</p> }
+            <button class="boton vino" type="submit" [disabled]="tarea.ocupada()">Crear mi tarjeta</button>
           </form>
         }
       </div>
@@ -102,12 +103,14 @@ import { Wallet } from './wallet';
   `,
 })
 export class MisPuntos {
+  private readonly almacen = inject(Almacen);
   protected readonly club = inject(ClubService);
   protected readonly recompensas = RECOMPENSAS;
   protected readonly pesos = PESOS_POR_PUNTO;
-  protected readonly error = signal('');
-  protected readonly saldo = computed(() => this.club.saldo(this.club.miCodigo()));
-  protected readonly historial = computed(() => this.club.historial(this.club.miCodigo()));
+  protected readonly tarea = new Tarea();
+  protected readonly conGoogleWallet = !/iphone|ipad|ipod/i.test(navigator.userAgent);
+  protected readonly saldo = computed(() => this.club.saldo(this.almacen.miCodigo()));
+  protected readonly historial = computed(() => this.club.historial(this.almacen.miCodigo()));
 
   protected readonly pase = signal('');
   private ultimo = '';
@@ -126,13 +129,12 @@ export class MisPuntos {
     this.pase.set(await crearPase(t.clave, t.codigo));
   }
 
-  protected sacar(e: Event, nombre: string, telefono: string): void {
+  protected async sacar(e: Event, nombre: string, telefono: string): Promise<void> {
     e.preventDefault();
     const tel = telefono.replace(/\D/g, '');
-    if (!nombre.trim()) return this.error.set('Escribe tu nombre.');
-    if (tel && tel.length !== 10) return this.error.set('El teléfono debe tener 10 dígitos, o déjalo vacío.');
-    this.error.set('');
-    this.club.sacarTarjeta(nombre.trim(), tel);
+    if (!nombre.trim()) return this.tarea.error.set('Escribe tu nombre.');
+    if (tel && tel.length !== 10) return this.tarea.error.set('El teléfono debe tener 10 dígitos, o déjalo vacío.');
+    if (!(await this.tarea.hacer(() => this.almacen.sacarTarjeta(nombre.trim(), tel)))) return;
     this.renovar();
     scrollTo({ top: 0 });
   }

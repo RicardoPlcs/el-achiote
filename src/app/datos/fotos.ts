@@ -1,6 +1,6 @@
 /**
  * Las fotos de los platillos son PROVISIONALES, de Wikimedia Commons, no son del negocio.
- * Para cambiarlas, guarda las reales en public/img con el mismo nombre, pon FOTOS_PROVISIONALES
+ * Para cambiarlas, guarda las reales en public/img, escribe su nombre en `foto` (menu.ts), pon FOTOS_PROVISIONALES
  * en false y vacía CREDITOS.
  */
 export const FOTOS_PROVISIONALES = true;

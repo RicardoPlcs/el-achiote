@@ -2,7 +2,7 @@ import { WritableSignal, effect, signal } from '@angular/core';
 
 /**
  * Señal que se guarda sola en el navegador y se actualiza si otra pestaña la cambia.
- * Se usa dentro de un servicio. Con base de datos, los servicios llamarían a la API en su lugar.
+ * Se usa dentro de un servicio.
  */
 export function senalGuardada<T>(clave: string, inicial: T): WritableSignal<T> {
   const s = signal<T>(leer(clave, inicial));

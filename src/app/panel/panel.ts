@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service';
+import { Almacen } from '../servicios/almacen';
 import { PanelClientes } from './panel-clientes';
 import { PanelMenu } from './panel-menu';
 import { PanelPedidos } from './panel-pedidos';
@@ -45,8 +45,8 @@ type Pestana = 'Puntos' | 'Pedidos' | 'Menú' | 'Clientes';
   `,
 })
 export class Panel {
-  private readonly recibidos = inject(PedidosRecibidosService);
+  private readonly almacen = inject(Almacen);
   protected readonly pestanas: Pestana[] = ['Puntos', 'Pedidos', 'Menú', 'Clientes'];
   protected readonly actual = signal<Pestana>('Puntos');
-  protected readonly nuevos = computed(() => this.recibidos.pedidos().filter((p) => p.estado === 'Nuevo').length);
+  protected readonly nuevos = computed(() => this.almacen.pedidos().filter((p) => p.estado === 'Nuevo').length);
 }

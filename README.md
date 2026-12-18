@@ -42,7 +42,7 @@ Contra el abuso:
 - Cada compra pide el número de ticket, que no se puede repetir, y hay un máximo de compras por día (`datos/puntos.ts`).
 - Estas revisiones corren en el navegador y sirven para la demostración. Con base de datos deben hacerse en el servidor.
 
-Wallet: en Android se guarda una imagen con el código fijo, que solo sirve para sumar puntos. El botón oficial de Google requiere cuenta de emisor y un JWT firmado en el servidor; el de Apple, un certificado del Apple Developer Program.
+Google Wallet: se guarda una imagen con el código fijo, que solo sirve para sumar puntos. El botón oficial requiere cuenta de emisor y un JWT firmado en el servidor. En iPhone la opción no aparece.
 
 La cámara solo funciona en `localhost` o con `https`.
 
@@ -55,10 +55,10 @@ Cada cambio en la rama `main` se publica solo en https://ricardoplcs.github.io/e
 - `src/app/puntos`: tarjeta del cliente, QR y lector.
 - `src/app/panel`: pantallas del negocio.
 - `src/app/secciones`: un componente por cada parte de la página.
-- `src/app/servicios`: menú, pedido, horario y guardado en el navegador.
+- `src/app/servicios`: almacén de datos, menú, pedido, puntos y horario.
 - `src/app/datos`: la información del negocio.
 - `herramientas/ilustraciones.py`: genera los dibujos SVG de los platillos.
 
 ## Cuando agregues la base de datos
 
-Los componentes no guardan datos: lo hacen `menu.service.ts`, `club.service.ts` y `pedidos-recibidos.service.ts`. Ahí se cambia `senalGuardada` por llamadas a la API con `HttpClient`. El servidor debe calcular totales y puntos, y pedir sesión para todo lo del panel. Las contraseñas van en `.env`, que Git ya ignora.
+Todo lo que se guarda pasa por `src/app/servicios/almacen.ts`. Hoy lo cumple `almacen-local.ts` (navegador). El plan completo, con colecciones, rutas y reglas del servidor, está en [BASE-DE-DATOS.md](BASE-DE-DATOS.md).

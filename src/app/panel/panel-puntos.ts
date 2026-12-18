@@ -1,8 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RECOMPENSAS, Recompensa } from '../datos/puntos';
+import { Lectura, Movimiento } from '../datos/modelos';
+import { RECOMPENSAS, Recompensa, puntosPor } from '../datos/puntos';
 import { LectorQr } from '../puntos/lector-qr';
-import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
+import { Almacen, Tarea } from '../servicios/almacen';
+import { ClubService } from '../servicios/club.service';
 
 @Component({
   selector: 'app-panel-puntos',
@@ -12,7 +14,7 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
       <div class="angosto">
         <h2>Escanea la tarjeta del cliente</h2>
         <app-lector-qr (leido)="leer($event)"/>
-        @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
+        @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
       </div>
     } @else if (cliente(); as c) {
       <div class="rejilla">
@@ -32,8 +34,8 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
               <label for="s-ticket">Número de ticket</label>
               <input id="s-ticket" autocomplete="off" maxlength="20" [value]="ticket()" (input)="ticket.set($any($event.target).value)">
             </div>
-            @if (aviso()) { <p class="error" role="alert">{{ aviso() }}</p> }
-            <button class="boton vino" type="submit" [disabled]="!valido()">{{ valido() ? 'Sumar ' + club.puntosPor(+monto()) + ' puntos' : 'Sumar puntos' }}</button>
+            @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
+            <button class="boton vino" type="submit" [disabled]="!valido() || tarea.ocupada()">{{ valido() ? 'Sumar ' + puntosPor(+monto()) + ' puntos' : 'Sumar puntos' }}</button>
           </form>
           @if (ultimo(); as u) {
             <p class="hecho" role="status">
@@ -45,7 +47,7 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
           <p>{{ textos[lectura()] }}</p>
           <div class="canjes">
             @for (r of recompensas; track r.id) {
-              <button class="boton linea" type="button" [disabled]="lectura() !== 'vigente' || saldo() < r.puntos" (click)="canjear(r)">{{ r.nombre }}: {{ r.puntos }} puntos</button>
+              <button class="boton linea" type="button" [disabled]="lectura() !== 'vigente' || tarea.ocupada() || saldo() < r.puntos" (click)="canjear(r)">{{ r.nombre }}: {{ r.puntos }} puntos</button>
             }
           </div>
         </div>
@@ -74,12 +76,16 @@ import { ClubService, Lectura, Movimiento } from '../servicios/club.service';
   `,
 })
 export class PanelPuntos {
-  protected readonly club = inject(ClubService);
+  private readonly almacen = inject(Almacen);
+  private readonly club = inject(ClubService);
   protected readonly recompensas = RECOMPENSAS;
   protected readonly codigo = signal('');
   protected readonly monto = signal('');
   protected readonly ticket = signal('');
-  protected readonly aviso = signal('');
+  protected readonly tarea = new Tarea();
+  protected readonly puntosPor = puntosPor;
+  /** Autoriza un canje. Lo entrega la lectura de un QR vigente. */
+  private permiso = '';
   protected readonly lectura = signal<Lectura>('sin comprobar');
   protected readonly textos: Record<Lectura, string> = {
     vigente: 'QR comprobado. Sirve para un canje.',
@@ -92,44 +98,43 @@ export class PanelPuntos {
   protected readonly saldo = computed(() => this.club.saldo(this.codigo()));
   protected readonly valido = computed(() => +this.monto() > 0 && +this.monto() <= 20000);
 
-  protected async leer(texto: string): Promise<void> {
-    const r = await this.club.revisar(texto);
-    this.aviso.set(r ? '' : 'Este QR no es auténtico.');
-    if (!r) return;
-    this.lectura.set(r.lectura);
-    this.codigo.set(r.codigo);
+  protected leer(texto: string): void {
+    this.tarea.hacer(async () => {
+      const r = await this.almacen.revisar(texto);
+      this.lectura.set(r.lectura);
+      this.permiso = r.permiso ?? '';
+      this.codigo.set(r.codigo);
+    });
   }
 
-  protected sumar(e: Event): void {
+  protected async sumar(e: Event): Promise<void> {
     e.preventDefault();
     if (!this.valido()) return;
-    this.aviso.set(this.club.impedimento(this.codigo(), this.ticket()));
-    if (this.aviso()) return;
-    this.ultimo.set(this.club.comprar(this.codigo(), +this.monto(), `Compra, ticket ${this.ticket().trim().toUpperCase()}`, this.ticket()));
+    const bien = await this.tarea.hacer(async () => this.ultimo.set(await this.almacen.sumarCompra(this.codigo(), +this.monto(), this.ticket())));
+    if (!bien) return;
     this.monto.set('');
     this.ticket.set('');
   }
 
-  protected canjear(r: Recompensa): void {
-    if (this.lectura() !== 'vigente') return;
-    this.ultimo.set(this.club.canjear(this.codigo(), r));
-    this.lectura.set('usado');
+  protected async canjear(r: Recompensa): Promise<void> {
+    const bien = await this.tarea.hacer(async () => this.ultimo.set(await this.almacen.canjear(this.codigo(), r.id, this.permiso)));
+    if (bien) this.lectura.set('usado');
   }
 
-  protected deshacer(m: Movimiento): void {
-    this.club.deshacer(m.id);
-    this.ultimo.set(null);
+  protected async deshacer(m: Movimiento): Promise<void> {
+    if (await this.tarea.hacer(() => this.almacen.deshacer(m.id))) this.ultimo.set(null);
   }
 
   protected alta(e: Event, nombre: string): void {
     e.preventDefault();
-    if (nombre.trim()) this.club.registrar(nombre.trim(), '', this.codigo());
+    if (nombre.trim()) this.tarea.hacer(() => this.almacen.registrarTarjeta(this.codigo(), nombre.trim()));
   }
 
   protected otro(): void {
     this.codigo.set('');
+    this.permiso = '';
     this.lectura.set('sin comprobar');
-    this.aviso.set('');
+    this.tarea.error.set('');
     this.ticket.set('');
     this.monto.set('');
     this.ultimo.set(null);

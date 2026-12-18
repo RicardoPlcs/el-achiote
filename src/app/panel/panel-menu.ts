@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Platillo } from '../datos/menu';
+import { Almacen, Tarea } from '../servicios/almacen';
 import { MenuService } from '../servicios/menu.service';
 
 @Component({
@@ -7,16 +8,17 @@ import { MenuService } from '../servicios/menu.service';
   template: `
     <h2>Precios y disponibilidad</h2>
     <p>Los cambios se guardan solos y se ven de inmediato en el menú.</p>
+    @if (tarea.error()) { <p class="error" role="alert">{{ tarea.error() }}</p> }
     <ul>
       @for (p of menu.platillos(); track p.id) {
         <li>
           <b>{{ p.nombre }}</b>
           <label class="precio">$<input type="number" min="1" max="20000" inputmode="decimal" step="0.01" [id]="'m-' + p.id" [value]="p.precio" (change)="precio(p, $any($event.target))" [attr.aria-label]="'Precio de ' + p.nombre"></label>
-          <label class="agotado"><input type="checkbox" [id]="'a-' + p.id" [checked]="!!p.agotado" (change)="menu.modificar(p.id, { agotado: $any($event.target).checked })"> Agotado</label>
+          <label class="agotado"><input type="checkbox" [id]="'a-' + p.id" [checked]="!!p.agotado" (change)="agotado(p, $any($event.target))"> Agotado</label>
         </li>
       }
     </ul>
-    <button class="enlace" type="button" (click)="menu.restaurar()">Volver a los precios originales</button>
+    <button class="enlace" type="button" (click)="tarea.hacer(restaurar)">Volver a los precios originales</button>
   `,
   styles: `
     h2 { font-size: 30px; }
@@ -32,11 +34,20 @@ import { MenuService } from '../servicios/menu.service';
   `,
 })
 export class PanelMenu {
+  private readonly almacen = inject(Almacen);
   protected readonly menu = inject(MenuService);
+  protected readonly tarea = new Tarea();
+  protected readonly restaurar = () => this.almacen.restaurarMenu();
 
-  protected precio(p: Platillo, campo: HTMLInputElement): void {
+  /** Si no se pudo guardar, el campo vuelve al valor anterior. */
+  protected async precio(p: Platillo, campo: HTMLInputElement): Promise<void> {
     const v = Math.round(+campo.value * 100) / 100;
-    if (v > 0 && v <= 20000) this.menu.modificar(p.id, { precio: v });
-    else campo.value = String(p.precio);
+    const bien = v > 0 && v <= 20000 && (await this.tarea.hacer(() => this.almacen.modificarPlatillo(p.id, { precio: v })));
+    if (!bien) campo.value = String(p.precio);
+  }
+
+  protected async agotado(p: Platillo, campo: HTMLInputElement): Promise<void> {
+    const bien = await this.tarea.hacer(() => this.almacen.modificarPlatillo(p.id, { agotado: campo.checked }));
+    if (!bien) campo.checked = !!p.agotado;
   }
 }
