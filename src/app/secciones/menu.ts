@@ -1,7 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CATEGORIAS, Categoria, PRECIOS_DE_EJEMPLO } from '../datos/menu';
-import { FOTOS_PROVISIONALES } from '../datos/fotos';
 import { MenuService } from '../servicios/menu.service';
 import { PedidoService } from '../servicios/pedido.service';
 import { Buscador, simple } from './buscador';
@@ -15,7 +14,6 @@ import { Buscador, simple } from './buscador';
         <h2>Menú</h2>
         <p class="guia">Agrega lo que se te antoje y elige a qué hora pasas a recogerlo.</p>
         @if (ejemplo) { <p class="aviso">Precios y descripciones de ejemplo, pendientes de confirmar con el negocio.</p> }
-        @if (fotosProvisionales) { <p class="aviso">Fotografías de referencia, no corresponden a los platillos del negocio.</p> }
 
         <div class="filtros">
           <div class="categorias" role="group" aria-label="Filtrar por categoría">
@@ -32,9 +30,10 @@ import { Buscador, simple } from './buscador';
           <ul>
             @for (p of g.platillos; track p.id) {
               <li>
-                @if (p.foto) { <img [src]="'img/' + p.foto" [alt]="p.nombre" width="240" height="240" loading="lazy"> }
+                <img [src]="'img/' + p.imagen + '.svg'" alt="" width="400" height="400" loading="lazy">
                 <div class="info">
-                  <div><h4>{{ p.nombre }}</h4><p>{{ p.descripcion }}</p></div>
+                  <h4>{{ p.nombre }}</h4>
+                  <p>{{ p.descripcion }}</p>
                   <div class="pie">
                     <strong>{{ p.precio | currency: 'MXN' : '$' : '1.0-0' }}</strong>
                     @if (p.agotado) {
@@ -46,7 +45,7 @@ import { Buscador, simple } from './buscador';
                         <button type="button" [attr.aria-label]="'Agregar uno: ' + p.nombre" (click)="pedido.cambiar(p.id, 1)">+</button>
                       </div>
                     } @else {
-                      <button class="boton linea" type="button" [attr.aria-label]="'Agregar ' + p.nombre" (click)="pedido.cambiar(p.id, 1)">Agregar</button>
+                      <button class="boton vino" type="button" [attr.aria-label]="'Agregar ' + p.nombre" (click)="pedido.cambiar(p.id, 1)">Agregar</button>
                     }
                   </div>
                 </div>
@@ -56,41 +55,45 @@ import { Buscador, simple } from './buscador';
         } @empty {
           <div class="vacio">
             <p>No hay platillos que coincidan con “{{ busqueda() }}”.</p>
-            <button class="boton" type="button" (click)="limpiar()">Ver todo el menú</button>
+            <button class="boton vino" type="button" (click)="limpiar()">Ver todo el menú</button>
           </div>
         }
       </div>
     </section>
   `,
   styles: `
-    .aviso { margin-top: 6px; font-size: 15px; color: var(--texto); }
-    .filtros { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-top: 28px; border-bottom: 1px solid var(--linea); }
-    .filtros app-buscador { flex: 0 1 280px; margin-bottom: 12px; }
-    .categorias { display: flex; flex-wrap: wrap; gap: 0 24px; }
-    .categorias button { min-height: 46px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; }
-    .categorias button:hover { color: var(--acento); }
-    .categorias button[aria-pressed=true] { border-color: var(--acento); color: var(--acento); font-weight: 600; }
-    .grupo { margin-top: 40px; font-size: 23px; }
-    ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; }
-    li { display: flex; gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--linea); }
-    li img { flex: 0 0 120px; width: 120px; height: 120px; object-fit: cover; }
-    .info { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; }
-    h4 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
-    .info p { margin-top: 2px; font-size: 16px; line-height: 1.45; color: var(--texto); }
-    .pie { display: grid; justify-items: end; gap: 8px; }
-    .pie strong { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .pie .boton { min-height: 44px; padding: 6px 16px; }
-    .agotado { color: var(--texto); }
-    .vacio { margin-top: 40px; display: grid; gap: 16px; justify-items: start; }
+    .aviso { margin-top: 10px; font-size: 15px; color: var(--texto); }
+    .filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 32px; }
+    .filtros app-buscador { flex: 0 1 280px; }
+    .categorias { display: flex; flex-wrap: wrap; gap: 8px; }
+    .categorias button { min-height: 46px; padding: 8px 18px; border: 1.5px solid var(--vino); border-radius: 8px; background: #fff; color: var(--vino); font-weight: 650; }
+    .categorias button:hover { background: var(--masa); }
+    .categorias button[aria-pressed=true] { background: var(--vino); color: #fff; }
+    .grupo { margin-top: 48px; padding-bottom: 12px; border-bottom: 3px solid var(--vino); font-size: 26px; color: var(--vino); }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+    li { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; padding-block: 24px; border-bottom: 1px solid var(--linea); }
+    li img { width: 100%; height: auto; border-radius: 8px; align-self: center; }
+    .info { display: flex; flex-direction: column; }
+    h4 { margin: 0; font: 750 20px/1.25 var(--titulos); }
+    .info p { margin-top: 4px; font-size: 16px; line-height: 1.45; color: var(--texto); }
+    .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; }
+    .pie strong { font: 800 24px var(--titulos); color: var(--vino); }
+    .pie .boton { min-height: 46px; padding: 6px 20px; }
+    .agotado { padding: 10px 0; font-weight: 650; color: var(--texto); }
+    .vacio { margin-top: 48px; display: grid; gap: 16px; justify-items: start; }
     @media (max-width: 960px) { ul { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 600px) { .filtros app-buscador { flex: 1 1 100%; } li img { flex-basis: 84px; width: 84px; height: 84px; } }
+    @media (max-width: 600px) {
+      .filtros app-buscador { flex: 1 1 100%; }
+      .categorias button { padding-inline: 14px; }
+      li { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; }
+      li img { align-self: start; }
+    }
   `,
 })
 export class Menu {
   private readonly menu = inject(MenuService);
   protected readonly pedido = inject(PedidoService);
   protected readonly categorias = CATEGORIAS;
-  protected readonly fotosProvisionales = FOTOS_PROVISIONALES;
   protected readonly ejemplo = PRECIOS_DE_EJEMPLO;
   protected readonly categoria = signal<Categoria | null>(null);
   protected readonly busqueda = signal('');

@@ -24,7 +24,7 @@ Abre http://localhost:4200. Para generar la versión que se sube a un servidor u
 | Teléfono, WhatsApp, redes, dirección y horario | `src/app/datos/negocio.ts` |
 | Platillos y precios (precios y descripciones son de ejemplo) | `src/app/datos/menu.ts` |
 | Valor de los puntos y recompensas (de ejemplo) | `src/app/datos/puntos.ts` |
-| Fotografías (las actuales son provisionales, de Wikimedia Commons) | `public/img` y `src/app/datos/fotos.ts` |
+| Imágenes (por ahora son ilustraciones; se cambian por las fotos reales) | `public/img` y el campo `imagen` en `menu.ts` |
 | Colores y tipografía | `src/styles.css` |
 
 Los botones de WhatsApp y redes aparecen solos cuando llenas su dato. Cuando los precios sean reales, pon `PRECIOS_DE_EJEMPLO` en `false`.
@@ -55,6 +55,7 @@ Cada cambio en la rama `main` se publica solo en https://ricardoplcs.github.io/e
 - `src/app/secciones`: un componente por cada parte de la página.
 - `src/app/servicios`: menú, pedido, horario y guardado en el navegador.
 - `src/app/datos`: la información del negocio.
+- `herramientas/ilustraciones.py`: genera los dibujos SVG de los platillos.
 
 ## Cuando agregues la base de datos
 

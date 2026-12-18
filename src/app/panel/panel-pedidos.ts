@@ -21,7 +21,7 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
             @if (p.estado === 'Nuevo') {
               <button class="boton" type="button" (click)="s.cambiar(p.folio, 'Listo')">Marcar listo</button>
             } @else {
-              <button class="boton" type="button" (click)="s.cambiar(p.folio, 'Entregado')">Marcar entregado</button>
+              <button class="boton vino" type="button" (click)="s.cambiar(p.folio, 'Entregado')">Marcar entregado</button>
             }
             <button class="enlace" type="button" (click)="s.cambiar(p.folio, 'Cancelado')">Cancelar pedido</button>
           </div>
@@ -38,14 +38,14 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
     }
   `,
   styles: `
-    h2 { font-size: 25px; }
-    .otro { margin-top: 48px; font-size: 21px; }
-    ul { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid #8a8a87; }
+    h2 { font-size: 30px; }
+    .otro { margin-top: 48px; font-size: 24px; }
+    ul { list-style: none; margin: 16px 0 0; padding: 0; border-top: 3px solid var(--vino); }
     li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; padding-block: 20px; border-bottom: 1px solid var(--linea); }
     li p { margin-top: 4px; overflow-wrap: anywhere; }
     .datos { flex: 1 1 280px; }
     .lado { display: grid; gap: 8px; align-content: start; flex: 0 1 220px; }
-    .lado strong { font-size: 21px; font-weight: 600; }
+    .lado strong { font: 800 28px var(--titulos); color: var(--vino); }
     .corto { display: grid; grid-template-columns: minmax(0, 1fr) 96px 80px; padding-block: 12px; }
     .corto b { text-align: right; }
   `,

@@ -45,7 +45,7 @@ const CLAVE = 'achiote.contacto';
                 <textarea id="c-mensaje" formControlName="mensaje" aria-describedby="e-mensaje"></textarea>
                 @if (falla('mensaje')) { <p id="e-mensaje" class="error">Cuéntanos un poco más, al menos 10 letras.</p> }
               </div>
-              <button class="boton todo" type="submit">Preparar mensaje</button>
+              <button class="boton vino todo" type="submit">Preparar mensaje</button>
             </form>
           }
         </div>
@@ -53,16 +53,14 @@ const CLAVE = 'achiote.contacto';
     </section>
   `,
   styles: `
-    section { background: var(--gris); border-top: 1px solid var(--linea); }
-    .rejilla { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); }
-    .correo { margin-top: 14px; font-size: 18px; overflow-wrap: anywhere; }
-    .correo a { color: var(--acento); }
-    .hoja { background: #fff; border: 1px solid var(--linea); padding: clamp(20px, 3vw, 36px); }
-    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    section { background: var(--naranja); }
+    .rejilla { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 88px); }
+    .correo { margin-top: 24px; font: 750 clamp(19px, 2.2vw, 25px) var(--titulos); overflow-wrap: anywhere; }
+    .hoja { background: #fff; padding: clamp(22px, 3.4vw, 40px); border-radius: 8px; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .todo { grid-column: 1 / -1; }
-    form .boton { justify-self: start; }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 560px) { form { grid-template-columns: minmax(0, 1fr); } form .boton { justify-self: stretch; } }
+    @media (max-width: 560px) { form { grid-template-columns: minmax(0, 1fr); } }
   `,
 })
 export class Contacto {

@@ -32,12 +32,12 @@ const MAXIMO = 6;
   `,
   styles: `
     :host { position: relative; display: block; }
-    ul { position: absolute; z-index: 10; inset: calc(100% - 1px) 0 auto; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #8a8a87; }
+    ul { position: absolute; z-index: 10; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 0; list-style: none; background: #fff; border: 1.5px solid #a77a8d; border-radius: 6px; overflow: hidden; }
     li { display: block; min-height: 44px; padding: 10px 12px; font-size: 16px; line-height: 1.4; cursor: pointer; }
     li + li { border-top: 1px solid var(--linea); }
-    li:hover, .marcada { background: var(--gris); }
-    .marcada { box-shadow: inset 2px 0 0 var(--acento); }
-    b { font-weight: 700; color: var(--acento); }
+    li:hover, .marcada { background: var(--masa); }
+    .marcada { box-shadow: inset 3px 0 0 var(--vino); }
+    b { font-weight: 700; color: var(--vino); }
   `,
 })
 export class Buscador {

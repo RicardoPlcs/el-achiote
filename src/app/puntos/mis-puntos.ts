@@ -51,7 +51,7 @@ import { CodigoQr } from './codigo-qr';
               <input #tel id="t-tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 dígitos">
             </div>
             @if (error()) { <p id="t-error" class="error" role="alert">{{ error() }}</p> }
-            <button class="boton" type="submit">Crear mi tarjeta</button>
+            <button class="boton vino" type="submit">Crear mi tarjeta</button>
           </form>
         }
       </div>
@@ -71,32 +71,33 @@ import { CodigoQr } from './codigo-qr';
     </section>
   `,
   styles: `
-    .arriba { background: var(--gris); border-bottom: 1px solid var(--linea); padding-block: clamp(40px, 6vw, 72px); }
+    .arriba { background: var(--vino); color: #fff; padding-block: clamp(40px, 6vw, 80px); }
     .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
-    h1 { overflow-wrap: anywhere; }
-    .tarjeta, .hoja { background: #fff; border: 1px solid var(--linea); padding: clamp(20px, 3vw, 32px); }
-    .tarjeta { width: 100%; max-width: 370px; justify-self: center; text-align: center; }
+    h1 { font-size: clamp(34px, 5vw, 56px); color: var(--naranja); overflow-wrap: anywhere; }
+    h2 { font-size: 30px; }
+    .tarjeta, .hoja { background: #fff; color: var(--tinta); padding: clamp(20px, 3vw, 36px); border-radius: 8px; }
+    .tarjeta { width: 100%; max-width: 400px; justify-self: center; text-align: center; }
     app-codigo-qr { aspect-ratio: 1; }
     .cambia { font-variant-numeric: tabular-nums; color: var(--texto); }
-    .codigo { margin-top: 8px; font-size: 21px; font-weight: 600; }
-    .saldo { margin-top: 10px; }
-    .saldo strong { font: 600 46px/1.2 var(--titulos); }
-    ul { list-style: none; margin: 20px 0 0; padding: 0; }
-    .premio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding-block: 10px; }
-    .premio b, .regla b { font-weight: 600; }
-    progress { grid-column: 1 / -1; width: 100%; height: 6px; appearance: none; border: 0; background: var(--linea); }
-    progress::-webkit-progress-bar { background: var(--linea); }
-    progress::-webkit-progress-value { background: var(--acento); }
-    progress::-moz-progress-bar { background: var(--acento); }
-    .nota, .entrada { margin-top: 12px; color: var(--texto); }
-    .regla { padding-block: 11px; border-top: 1px solid var(--linea); }
-    .regla b { display: inline-block; min-width: 112px; }
-    .hoja { display: grid; gap: 16px; }
-    .abajo { padding-block: 48px 64px; }
-    .movimientos { margin-bottom: 28px; border-top: 1px solid #8a8a87; }
-    .movimientos li { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--linea); }
+    .codigo { margin-top: 12px; font: 800 24px var(--titulos); }
+    .saldo { margin-top: 12px; font-size: 22px; }
+    .saldo strong { font: 850 clamp(64px, 9vw, 104px)/1 var(--titulos); }
+    ul { list-style: none; margin: 24px 0 0; padding: 0; }
+    .premio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding-block: 12px; }
+    progress { grid-column: 1 / -1; width: 100%; height: 10px; appearance: none; border: 0; border-radius: 5px; overflow: hidden; background: var(--tinta); }
+    progress::-webkit-progress-bar { background: var(--tinta); }
+    progress::-webkit-progress-value { background: var(--naranja); }
+    progress::-moz-progress-bar { background: var(--naranja); }
+    .nota { margin-top: 12px; }
+    .entrada { margin-top: 18px; font-size: 19px; }
+    .regla { padding-block: 12px; border-top: 1px solid rgb(255 255 255 / .3); }
+    .regla b { display: inline-block; min-width: 118px; color: #ffb35e; }
+    .hoja { display: grid; gap: 18px; }
+    .abajo { padding-block: 56px 72px; }
+    .movimientos { margin-bottom: 32px; border-top: 3px solid var(--vino); }
+    .movimientos li { display: flex; justify-content: space-between; gap: 16px; padding-block: 14px; border-bottom: 1px solid var(--linea); }
     small { display: block; font-size: 15px; color: var(--texto); }
-    .movimientos strong { font-weight: 600; }
+    .movimientos strong { font: 800 22px var(--titulos); color: var(--vino); }
     @media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
   `,
 })

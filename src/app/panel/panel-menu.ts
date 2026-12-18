@@ -19,15 +19,15 @@ import { MenuService } from '../servicios/menu.service';
     <button class="enlace" type="button" (click)="menu.restaurar()">Volver a los precios originales</button>
   `,
   styles: `
-    h2 { font-size: 25px; }
+    h2 { font-size: 30px; }
     p { margin-top: 8px; }
-    ul { list-style: none; margin: 20px 0 12px; padding: 0; border-top: 1px solid #8a8a87; }
+    ul { list-style: none; margin: 20px 0 12px; padding: 0; border-top: 3px solid var(--vino); }
     li { display: grid; grid-template-columns: minmax(0, 1fr) 130px 120px; gap: 8px 20px; align-items: center; padding-block: 10px; border-bottom: 1px solid var(--linea); }
     label { display: flex; align-items: center; gap: 10px; min-height: 46px; }
-    .precio { font-weight: 600; }
-    .precio input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid #8a8a87; border-radius: 2px; background: #fff; }
+    .precio { font-weight: 700; }
+    .precio input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid #a77a8d; border-radius: 6px; background: #fff; }
     .agotado { cursor: pointer; }
-    .agotado input { width: 22px; height: 22px; accent-color: var(--acento); }
+    .agotado input { width: 22px; height: 22px; accent-color: var(--vino); }
     @media (max-width: 600px) { li { grid-template-columns: repeat(2, minmax(0, 1fr)); } li b { grid-column: 1 / -1; } }
   `,
 })

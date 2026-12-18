@@ -22,19 +22,19 @@ import { PedidosRecibidosService } from '../servicios/pedidos-recibidos.service'
     @if (confirmar()) {
       <p>Se borran las tarjetas, los puntos y los pedidos de este navegador. No se puede deshacer.</p>
       <div class="acciones">
-        <button class="boton" type="button" (click)="borrar()">Borrar todo</button>
+        <button class="boton vino" type="button" (click)="borrar()">Borrar todo</button>
         <button class="boton linea" type="button" (click)="confirmar.set(false)">Conservar</button>
       </div>
     } @else { <button class="enlace" type="button" (click)="confirmar.set(true)">Borrar tarjetas, puntos y pedidos</button> }
   `,
   styles: `
-    h2 { font-size: 25px; }
+    h2 { font-size: 30px; }
     h3 { margin-top: 40px; }
     .buscar { max-width: 420px; margin-top: 16px; }
-    ul { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid #8a8a87; }
+    ul { list-style: none; margin: 20px 0 0; padding: 0; border-top: 3px solid var(--vino); }
     li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-block: 14px; border-bottom: 1px solid var(--linea); }
     .quien { flex: 1 1 240px; }
-    strong { margin-left: auto; font-weight: 600; }
+    strong { margin-left: auto; font: 800 20px var(--titulos); color: var(--vino); }
     small { display: block; font-size: 15px; color: var(--texto); }
     .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   `,
