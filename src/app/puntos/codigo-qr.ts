@@ -15,11 +15,11 @@ import qrcode from 'qrcode-generator';
   `,
   styles: `
     :host, svg { display: block; width: 100%; }
-    .marco { position: relative; padding: 10px; border-radius: 20px; overflow: hidden; isolation: isolate; box-shadow: 0 6px 26px rgb(156 0 73 / .3); }
+    .marco { position: relative; padding: 14px; border-radius: 22px; overflow: hidden; isolation: isolate; box-shadow: 0 4px 30px rgb(224 0 95 / .55); animation: halo 3.5s linear infinite !important; }
     .marco::before {
       content: ''; position: absolute; z-index: -1; inset: -50%;
       background: conic-gradient(#e0005f, #ff8a00, #ffd400, #16b364, #0a8fe8, #7b3fe4, #e0005f);
-      animation: girar 4s linear infinite;
+      animation: girar 2.8s linear infinite;
     }
     .hoja { position: relative; overflow: hidden; border-radius: 12px; background: #fff; }
     /* Destello que cruza el código. Es tenue para que el lector siga distinguiendo los cuadros. */
@@ -31,23 +31,29 @@ import qrcode from 'qrcode-generator';
     /* Los colores recorren el código en diagonal. Todos contrastan con el blanco para que se pueda leer.
        Llevan !important porque styles.css apaga las animaciones si el equipo pide menos movimiento:
        ahí se quitan el giro y el destello, y queda solo el cambio de color. */
-    stop { stop-color: #c2004f; animation: tonos 6s linear infinite !important; }
-    stop:nth-child(2) { animation-delay: -1.5s !important; }
-    stop:nth-child(3) { animation-delay: -3s !important; }
-    stop:nth-child(4) { animation-delay: -4.5s !important; }
+    stop { stop-color: #e0005f; animation: tonos 3.5s linear infinite !important; }
+    stop:nth-child(2) { animation-delay: -.875s !important; }
+    stop:nth-child(3) { animation-delay: -1.75s !important; }
+    stop:nth-child(4) { animation-delay: -2.625s !important; }
     @media (prefers-reduced-motion: reduce) {
-      .marco::before { animation: matiz 6s linear infinite !important; }
+      .marco::before { animation: matiz 3.5s linear infinite !important; }
       .hoja::after { display: none; }
     }
     @keyframes girar { to { transform: rotate(1turn); } }
     @keyframes matiz { to { filter: hue-rotate(1turn); } }
     @keyframes destello { from { transform: translateX(-55%); } 75%, to { transform: translateX(55%); } }
+    @keyframes halo {
+      0%, to { box-shadow: 0 4px 30px rgb(224 0 95 / .55); }
+      25% { box-shadow: 0 4px 30px rgb(255 138 0 / .6); }
+      50% { box-shadow: 0 4px 30px rgb(22 179 100 / .6); }
+      75% { box-shadow: 0 4px 30px rgb(10 110 232 / .6); }
+    }
     @keyframes tonos {
-      0%, to { stop-color: #c2004f; }
-      20% { stop-color: #b84300; }
-      40% { stop-color: #007a4d; }
-      60% { stop-color: #0062c4; }
-      80% { stop-color: #7a1fc0; }
+      0%, to { stop-color: #e0005f; }
+      20% { stop-color: #c94a00; }
+      40% { stop-color: #00824f; }
+      60% { stop-color: #0066e0; }
+      80% { stop-color: #8a1fe0; }
     }
   `,
 })
