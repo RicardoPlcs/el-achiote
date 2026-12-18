@@ -4,12 +4,11 @@ import { CATEGORIAS, Categoria, PRECIOS_DE_EJEMPLO } from '../datos/menu';
 import { FOTOS_PROVISIONALES } from '../datos/fotos';
 import { MenuService } from '../servicios/menu.service';
 import { PedidoService } from '../servicios/pedido.service';
-
-const simple = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+import { Buscador, simple } from './buscador';
 
 @Component({
   selector: 'app-menu',
-  imports: [CurrencyPipe],
+  imports: [Buscador, CurrencyPipe],
   template: `
     <section id="menu" class="seccion">
       <div class="ancho">
@@ -25,10 +24,7 @@ const simple = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-
               <button type="button" [attr.aria-pressed]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button>
             }
           </div>
-          <div class="campo">
-            <label class="oculto" for="buscar">Buscar en el menú</label>
-            <input id="buscar" type="search" placeholder="Buscar en el menú" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
-          </div>
+          <app-buscador [(texto)]="busqueda" (elegido)="categoria.set(null)"/>
         </div>
 
         @for (g of grupos(); track g.categoria) {
@@ -69,7 +65,7 @@ const simple = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-
   styles: `
     .aviso { margin-top: 6px; font-size: 15px; color: var(--texto); }
     .filtros { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-top: 28px; border-bottom: 1px solid var(--linea); }
-    .filtros .campo { flex: 0 1 260px; padding-bottom: 12px; }
+    .filtros app-buscador { flex: 0 1 280px; margin-bottom: 12px; }
     .categorias { display: flex; flex-wrap: wrap; gap: 0 24px; }
     .categorias button { min-height: 46px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; }
     .categorias button:hover { color: var(--acento); }
@@ -87,7 +83,7 @@ const simple = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-
     .agotado { color: var(--texto); }
     .vacio { margin-top: 40px; display: grid; gap: 16px; justify-items: start; }
     @media (max-width: 960px) { ul { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 600px) { .filtros .campo { flex: 1 1 100%; } li img { flex-basis: 84px; width: 84px; height: 84px; } }
+    @media (max-width: 600px) { .filtros app-buscador { flex: 1 1 100%; } li img { flex-basis: 84px; width: 84px; height: 84px; } }
   `,
 })
 export class Menu {

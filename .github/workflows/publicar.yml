@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   publicar:
+    # Con cuenta gratuita, Pages solo funciona si el repositorio es público.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
