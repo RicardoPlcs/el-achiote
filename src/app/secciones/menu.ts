@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CATEGORIAS, Categoria, PRECIOS_DE_EJEMPLO } from '../datos/menu';
+import { FOTOS_PROVISIONALES } from '../datos/fotos';
 import { MenuService } from '../servicios/menu.service';
 import { PedidoService } from '../servicios/pedido.service';
 import { Buscador, simple } from './buscador';
@@ -14,6 +15,7 @@ import { Buscador, simple } from './buscador';
         <h2>Menú</h2>
         <p class="guia">Agrega lo que se te antoje y elige a qué hora pasas a recogerlo.</p>
         @if (ejemplo) { <p class="aviso">Precios y descripciones de ejemplo, pendientes de confirmar con el negocio.</p> }
+        @if (fotosProvisionales) { <p class="aviso">Fotografías de referencia, no corresponden a los platillos del negocio.</p> }
 
         <div class="filtros">
           <div class="categorias" role="group" aria-label="Filtrar por categoría">
@@ -30,7 +32,7 @@ import { Buscador, simple } from './buscador';
           <ul>
             @for (p of g.platillos; track p.id) {
               <li>
-                <img [src]="'img/' + p.imagen + '.svg'" alt="" width="400" height="400" loading="lazy">
+                <img [src]="'img/' + p.foto" [alt]="p.nombre" width="360" height="360" loading="lazy">
                 <div class="info">
                   <h4>{{ p.nombre }}</h4>
                   <p>{{ p.descripcion }}</p>
@@ -94,6 +96,7 @@ export class Menu {
   private readonly menu = inject(MenuService);
   protected readonly pedido = inject(PedidoService);
   protected readonly categorias = CATEGORIAS;
+  protected readonly fotosProvisionales = FOTOS_PROVISIONALES;
   protected readonly ejemplo = PRECIOS_DE_EJEMPLO;
   protected readonly categoria = signal<Categoria | null>(null);
   protected readonly busqueda = signal('');

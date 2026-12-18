@@ -10,7 +10,6 @@ export interface Pase {
 const FORMATO = /^(ACH-[A-Z2-9]{4}-[A-Z2-9]{4})\.([0-9a-z]{1,10})\.([0-9a-f]{16})$/;
 
 export const periodoActual = (): number => Math.floor(Date.now() / (SEGUNDOS_POR_QR * 1000));
-export const segundosRestantes = (): number => SEGUNDOS_POR_QR - Math.floor((Date.now() / 1000) % SEGUNDOS_POR_QR);
 
 export function leerPase(texto: string): Pase | null {
   const m = FORMATO.exec(texto.trim());

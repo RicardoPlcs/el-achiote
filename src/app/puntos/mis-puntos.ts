@@ -2,21 +2,22 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { PESOS_POR_PUNTO, RECOMPENSAS } from '../datos/puntos';
 import { ClubService } from '../servicios/club.service';
-import { crearPase, periodoActual, segundosRestantes } from '../servicios/pase';
+import { crearPase, periodoActual } from '../servicios/pase';
 import { CodigoQr } from './codigo-qr';
+import { Wallet } from './wallet';
 
 @Component({
   selector: 'app-mis-puntos',
-  imports: [DatePipe, CodigoQr],
+  imports: [DatePipe, CodigoQr, Wallet],
   template: `
     <section class="arriba">
       <div class="ancho rejilla">
         @if (club.miTarjeta(); as t) {
           <div class="tarjeta">
             @if (pase()) { <app-codigo-qr [texto]="pase()"/> }
-            <p class="cambia">Se renueva en {{ segundos() }} s</p>
             <p class="codigo">{{ t.codigo }}</p>
             <p>Muéstralo al pagar. Una captura guardada no sirve para canjear.</p>
+            <app-wallet [codigo]="t.codigo"/>
           </div>
           <div>
             <h1>Hola, {{ t.nombre }}</h1>
@@ -78,7 +79,6 @@ import { CodigoQr } from './codigo-qr';
     .tarjeta, .hoja { background: #fff; color: var(--tinta); padding: clamp(20px, 3vw, 36px); border-radius: 8px; }
     .tarjeta { width: 100%; max-width: 400px; justify-self: center; text-align: center; }
     app-codigo-qr { aspect-ratio: 1; }
-    .cambia { font-variant-numeric: tabular-nums; color: var(--texto); }
     .codigo { margin-top: 12px; font: 800 24px var(--titulos); }
     .saldo { margin-top: 12px; font-size: 22px; }
     .saldo strong { font: 850 clamp(64px, 9vw, 104px)/1 var(--titulos); }
@@ -110,7 +110,6 @@ export class MisPuntos {
   protected readonly historial = computed(() => this.club.historial(this.club.miCodigo()));
 
   protected readonly pase = signal('');
-  protected readonly segundos = signal(segundosRestantes());
   private ultimo = '';
 
   constructor() {
@@ -120,7 +119,6 @@ export class MisPuntos {
   }
 
   private async renovar(): Promise<void> {
-    this.segundos.set(segundosRestantes());
     const t = this.club.miTarjeta();
     const turno = `${t?.codigo}.${periodoActual()}`;
     if (!t?.clave || turno === this.ultimo) return;
