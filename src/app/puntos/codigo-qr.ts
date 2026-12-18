@@ -26,7 +26,7 @@ export function dibujarQr(texto: string): { trazo: string; lado: number } {
         <linearGradient id="tonos-qr" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0"/><stop offset=".33"/><stop offset=".66"/><stop offset="1"/>
         </linearGradient>
-        <path [attr.d]="qr().trazo" fill="url(#tonos-qr)"/>
+        @for (q of [qr()]; track q.trazo) { <path [attr.d]="q.trazo" fill="url(#tonos-qr)" animate.enter="entra" animate.leave="sale"/> }
       </svg>
     </div></div>
   `,
@@ -56,6 +56,13 @@ export function dibujarQr(texto: string): { trazo: string; lado: number } {
       .marco::before { animation: matiz 3.5s linear infinite !important; }
       .hoja::after { display: none; }
     }
+    /* Al renovarse, el código anterior se desvanece mientras aparece el nuevo.
+       Con plus-lighter las dos opacidades se suman y los cuadros que comparten no parpadean. */
+    svg { isolation: isolate; }
+    path { mix-blend-mode: plus-lighter; }
+    .entra { animation: aparecer 2s ease-in-out !important; }
+    .sale { animation: aparecer 2s ease-in-out reverse forwards !important; }
+    @keyframes aparecer { from { opacity: 0; } }
     @keyframes girar { to { transform: rotate(1turn); } }
     @keyframes matiz { to { filter: hue-rotate(1turn); } }
     @keyframes destello { from { transform: translateX(-55%); } 75%, to { transform: translateX(55%); } }
